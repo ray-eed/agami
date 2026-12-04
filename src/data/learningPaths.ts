@@ -1,0 +1,73 @@
+import { DomainIconKey } from "../components/icons/DomainIcons";
+
+export interface LearningPathItem {
+  id: string;
+  domain: DomainIconKey;
+  titleEn: string;
+  titleBn: string;
+  descEn: string;
+  descBn: string;
+  stepsEn: string[];
+  stepsBn: string[];
+  lessonId: string;
+  companionAction?: {
+    labelEn: string;
+    labelBn: string;
+    route: string;
+  };
+  accent: "stardust" | "gold" | "heavenly";
+}
+
+export const LEARNING_PATHS: LearningPathItem[] = [
+  {
+    id: "path-speaking",
+    domain: "career",
+    titleEn: "Public Speaking & Communication",
+    titleBn: "পাবলিক স্পিকিং ও যোগাযোগ",
+    descEn: "Structure a clear talk, master ethos/pathos/logos, and practise with Speech Coach.",
+    descBn: "স্পষ্ট বক্তব্যের কাঠামো তৈরি করুন, ইথোস/পাথোস/লোগোস শিখুন এবং স্পিচ কোচে অনুশীলন করুন।",
+    stepsEn: ["Lesson: Finding Your Voice", "Rhetoric & Organization", "Speech Coach Planner & Review"],
+    stepsBn: ["পাঠ: নিজের কণ্ঠ খুঁজে পাওয়া", "যুক্তি ও কাঠামো শিক্ষা", "স্পিচ কোচ পরিকল্পনা ও পর্যালোচনা"],
+    lessonId: "public-speaking-1",
+    companionAction: {
+      labelEn: "Open Speech Coach",
+      labelBn: "স্পিচ কোচ খুলুন",
+      route: "/ask?tab=speech",
+    },
+    accent: "stardust",
+  },
+  {
+    id: "path-first-aid",
+    domain: "life",
+    titleEn: "First Aid & Emergency Response",
+    titleBn: "প্রাথমিক চিকিৎসা ও জরুরি প্রস্তুতি",
+    descEn: "Master safe 5-step minor wound hygiene, spot warning signs early, and verify understanding.",
+    descBn: "৫ ধাপের নিরাপদ ক্ষত পরিচর্যা শিখুন, সংক্রমণের লক্ষণ চিনুন এবং কুইজের মাধ্যমে যাচাই করুন।",
+    stepsEn: ["Lesson: Minor Cuts & Wounds", "Household Kit Checklist", "Understanding Check Quiz"],
+    stepsBn: ["পাঠ: ছোট কাটাছেঁড়ার যত্ন", "ঘরোয়া বক্স তালিকা", "জ্ঞান যাচাই কুইজ"],
+    lessonId: "first-aid-1",
+    companionAction: {
+      labelEn: "Ask First Aid Questions",
+      labelBn: "প্রাথমিক চিকিৎসা নিয়ে প্রশ্ন",
+      route: "/ask?lesson=first-aid-1",
+    },
+    accent: "gold",
+  },
+  {
+    id: "path-career",
+    domain: "career",
+    titleEn: "Career Discovery & Guidance",
+    titleBn: "ক্যারিয়ার অন্বেষণ ও দিকনির্দেশনা",
+    descEn: "Explore interests, confidence levels, and Bangladesh SSC/HSC career pathways.",
+    descBn: "আগ্রহ, আত্মবিশ্বাস এবং বাংলাদেশের SSC/HSC পরবর্তী ক্যারিয়ারের খাতসমূহ অন্বেষণ করুন।",
+    stepsEn: ["Lesson: Mapping Interests", "Confidence-Aware Matcher", "SSC/HSC Field Explorer"],
+    stepsBn: ["পাঠ: আগ্রহের মানচিত্র", "আত্মবিশ্বাস-ভিত্তিক ম্যাচার", "SSC/HSC খাত অন্বেষণ"],
+    lessonId: "career-discovery-1",
+    companionAction: {
+      labelEn: "Try Career Matcher",
+      labelBn: "ক্যারিয়ার ম্যাচার দেখুন",
+      route: "/ask?tab=career",
+    },
+    accent: "heavenly",
+  },
+];

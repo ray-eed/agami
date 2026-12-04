@@ -1,0 +1,107 @@
+:root {
+  /* Celestial Radiance official palette */
+  --midnight: #2A3853;
+  --stardust: #CAC4DB;
+  --lunar-gold: #D3C187;
+  --heavenly-blue: #7B8B9B;
+  --cosmic-lilac: #9D779B;
+  --celestial-cream: #F5F3E7;
+
+  /* Supporting accessible light tokens */
+  --text: #2A3853;
+  --muted: #4A5873;
+  --bg: #F5F3E7;
+  --surface: #FFFDF7;
+  --surface-subtle: #EFECE0;
+  --border: #DDD8EA;
+  --on-deep: #FFFDF7;
+
+  /* Intentional soft tints derived from Celestial Radiance */
+  --midnight-hover: #1E293D;
+  --midnight-soft: #E8EBF2;
+  --stardust-soft: #F1EEF8;
+  --lunar-gold-soft: #F7F1DC;
+  --heavenly-soft: #E9EEF2;
+  --lilac-soft: #F3ECF3;
+
+  /* Typography */
+  --font-serif: "Fraunces", "Noto Serif Bengali", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Application-level reading & accessibility variables */
+  --app-zoom: 1;
+  --ts: 1;
+  --lh: 1.65;
+
+  /* Layout & spacing */
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 78px;
+  --container-max: 1180px;
+  --reading-max: 68ch;
+  --gutter: clamp(18px, 3.2vw, 36px);
+  --section-py: clamp(44px, 5.5vw, 76px);
+  --section-py-sm: clamp(28px, 3.8vw, 46px);
+
+  /* Radii & subtle elevation */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-xs: 0 1px 3px rgba(42, 56, 83, 0.05);
+  --shadow-sm: 0 8px 24px rgba(42, 56, 83, 0.08);
+
+  color-scheme: light;
+}
+
+/* Deliberate accessible dark variant of Celestial Radiance (never auto-triggered by OS) */
+:root[data-theme="dark"] {
+  --text: #F5F3E7;
+  --muted: #C2C9D6;
+  --bg: #161D2C;
+  --surface: #1E273B;
+  --surface-subtle: #253047;
+  --border: #38445E;
+  --on-deep: #161D2C;
+
+  --midnight: #D3C187;
+  --midnight-hover: #E3D4A3;
+  --midnight-soft: #28334A;
+  --stardust: #9D95B8;
+  --stardust-soft: #27253B;
+  --lunar-gold: #D3C187;
+  --lunar-gold-soft: #2E2B20;
+  --heavenly-blue: #9FB0C2;
+  --heavenly-soft: #222D3A;
+  --cosmic-lilac: #C7A6C5;
+  --lilac-soft: #312536;
+
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.38);
+
+  color-scheme: dark;
+}
+
+/* High contrast accessibility mode */
+:root[data-contrast="high"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-subtle: #F3F1FA;
+  --text: #141C2B;
+  --muted: #141C2B;
+  --border: #2A3853;
+  --midnight: #141C2B;
+  --midnight-hover: #0B101A;
+  --on-deep: #FFFFFF;
+}
+
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #0D121C;
+  --surface: #121926;
+  --surface-subtle: #1A2334;
+  --text: #FFFFFF;
+  --muted: #FFFFFF;
+  --border: #F5F3E7;
+  --midnight: #F3E5AB;
+  --midnight-hover: #FFF2C4;
+  --on-deep: #0D121C;
+}
