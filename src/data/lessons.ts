@@ -582,6 +582,212 @@ export const LESSONS: LessonItem[] = [
       },
     ],
   },
+  {
+    id: "mental-health-1",
+    domain: "mental-health",
+    title: "Understanding Stress, Overwhelm & Emotional Regulation",
+    titleBn: "মানসিক চাপ, অস্থিরতা ও আবেগ নিয়ন্ত্রণ বোঝা",
+    desc: "Educational awareness on everyday stress, emotional signals, healthy coping habits, and when to reach out for trusted human or professional support.",
+    descBn: "দৈনন্দিন মানসিক চাপ, আবেগের সংকেত, স্বাস্থ্যকর মোকাবিলার অভ্যাস এবং কখন বিশ্বস্ত মানুষ বা পেশাদার সহায়তা নেওয়া জরুরি তা জানুন।",
+    duration: "25 min",
+    durationMinutes: 25,
+    difficulty: "Beginner",
+    langTag: "EN/BN",
+    format: "Interactive Lesson",
+    flagship: true,
+    sections: {
+      what: "Mental health and emotional well-being describe how we think, feel, handle daily pressure, and connect with others. This lesson shares general education and self-care awareness — it is not a medical diagnosis or clinical treatment.",
+      why: "Exams, family responsibilities, work pressure, and financial uncertainty affect people of every age. Recognising early signs of overwhelm helps us pause, use gentle coping habits, and seek support before stress builds up.",
+      core: [
+        "Stress vs. Burnout: Short-term stress can happen before a deadline or exam and settles afterward; ongoing exhaustion, irritability, or feeling detached over weeks is a signal to rest and talk to someone.",
+        "Emotional awareness: Naming what you feel ('I feel overwhelmed' or 'I feel worried') reduces confusion and helps you choose a realistic next step.",
+        "Grounding & gentle coping: Slow breathing, stepping away from screens, drinking water, talking to a trusted friend, or breaking a large task into one tiny step can calm immediate tension.",
+        "When coping habits are not enough: If distress persists for weeks, disrupts sleep or daily life, or feels unsafe, self-help is not enough — reaching out to a doctor, qualified counsellor, or trusted adult is a wise, healthy step.",
+      ],
+      examples: [
+        "Before an exam or presentation, noticing tight shoulders and taking 5 slow breaths while writing down just the first small task.",
+        "A working parent noticing persistent exhaustion and asking a family member for help with daily responsibilities, or speaking with a healthcare professional.",
+      ],
+      misconceptions: [
+        {
+          myth: "Asking for help with stress or sadness means a person is weak.",
+          reality: "Talking to a trusted friend, family member, teacher, or healthcare professional is a practical, courageous way to care for your health.",
+        },
+        {
+          myth: "An online quiz or AI chat can diagnose a mental-health condition.",
+          reality: "Only qualified health or mental-health professionals can assess or diagnose health conditions. Educational tools are for awareness only.",
+        },
+      ],
+      refs: [
+        "World Health Organization (WHO) — Mental health: strengthening our response & everyday stress-management education.",
+        "Important note: If you or someone you know is in immediate distress, please contact a trusted person nearby, a qualified doctor, or verified local emergency/health services in your area.",
+      ],
+    },
+    sectionsBn: {
+      what: "মানসিক স্বাস্থ্য ও সুস্থতা বলতে বোঝায় আমরা কীভাবে চিন্তা করি, অনুভব করি, দৈনন্দিন চাপ সামলাই এবং অন্যের সাথে সম্পর্ক বজায় রাখি। এই পাঠটি কেবল শিক্ষামূলক সচেতনতার জন্য — এটি কোনো রোগ নির্ণয় বা চিকিৎসা নয়।",
+      why: "পরীক্ষা, পারিবারিক দায়িত্ব, কাজের চাপ বা আর্থিক অনিশ্চয়তা সব বয়সের মানুষকেই প্রভাবিত করে। মানসিক চাপের প্রাথমিক সংকেত চিনতে পারলে সময়মতো বিশ্রাম ও সহায়তা নেওয়া সহজ হয়।",
+      core: [
+        "স্বাভাবিক চাপ বনাম অতিরিক্ত ক্লান্তি (Burnout): পরীক্ষার আগে বা কাজের সময় স্বল্পমেয়াদী চাপ স্বাভাবিক; কিন্তু সপ্তাহের পর সপ্তাহ ক্লান্তি, খিটখিটে ভাব বা কিছুই ভালো না লাগা বিশ্রাম ও সহায়তা নেওয়ার সংকেত।",
+        "আবেগকে নাম দেওয়া: 'আমি এখন খুব চাপে আছি' বা 'আমি চিন্তিত' — এভাবে অনুভূতিকে স্পষ্টভাবে চিনতে পারলে মন কিছুটা হালকা হয়।",
+        "সহজ মোকাবিলার অভ্যাস: ধীর শ্বাস-প্রশ্বাস, কিছুক্ষণ স্ক্রিন থেকে দূরে থাকা, পর্যাপ্ত পানি পান, বিশ্বস্ত কারও সাথে কথা বলা এবং বড় কাজকে ছোট একটি ধাপে ভাগ করা।",
+        "কখন পেশাদার সাহায্য প্রয়োজন: কষ্ট বা অস্থিরতা যদি দীর্ঘদিন থাকে, ঘুম বা দৈনন্দিন কাজে ব্যাঘাত ঘটায় বা অনিরাপদ মনে হয়, তবে অবশ্যই চিকিৎসক, মানসিক স্বাস্থ্য বিশেষজ্ঞ বা বিশ্বস্ত অভিভাবকের সাথে কথা বলুন।",
+      ],
+      examples: [
+        "পরীক্ষার আগে অস্থির লাগলে ৫ বার ধীর শ্বাস নিয়ে শুধু প্রথম ছোট অধ্যায়টি শুরু করা।",
+        "টানা কয়েক সপ্তাহ মন খারাপ বা ক্লান্তি থাকলে পরিবারের বিশ্বস্ত কারও সাথে শেয়ার করা এবং চিকিৎসকের পরামর্শ নেওয়া।",
+      ],
+      misconceptions: [
+        {
+          myth: "মানসিক চাপ বা কষ্টের কথা বললে মানুষ দুর্বল প্রমাণিত হয়।",
+          reality: "বিশ্বস্ত মানুষ, শিক্ষক বা চিকিৎসকের কাছে সহায়তা চাওয়া নিজের সুস্থতার প্রতি দায়িত্বশীলতার পরিচয়।",
+        },
+        {
+          myth: "অনলাইন কুইজ বা চ্যাটবট মানসিক রোগ নির্ণয় করতে পারে।",
+          reality: "কোনো কুইজ বা এআই কখনো রোগ নির্ণয় করতে পারে না; কেবল যোগ্য স্বাস্থ্য বিশেষজ্ঞই সঠিক মূল্যায়ন করতে পারেন।",
+        },
+      ],
+      refs: [
+        "বিশ্ব স্বাস্থ্য সংস্থা (WHO) — মানসিক স্বাস্থ্য ও চাপ ব্যবস্থাপনা বিষয়ক শিক্ষামূলক নির্দেশিকা।",
+        "গুরুত্বপূর্ণ: কেউ যদি তীব্র মানসিক সংকটে থাকেন, তবে অনুগ্রহ করে কাছের বিশ্বস্ত মানুষ, চিকিৎসক বা আপনার এলাকার যাচাইকৃত জরুরি স্বাস্থ্যসেবার সাথে যোগাযোগ করুন।",
+      ],
+    },
+    practice: {
+      prompt:
+        "Reflect gently (for your own awareness only): Write down one healthy habit that helps you unwind after a tiring day, and name one trusted person you can talk to when things feel heavy.",
+      promptBn:
+        "নিজের সচেতনতার জন্য লিখুন: ক্লান্তিকর দিনের পর মন হালকা করতে সাহায্য করে এমন একটি স্বাস্থ্যকর অভ্যাস এবং মন খারাপ হলে কথা বলতে পারেন এমন একজন বিশ্বস্ত মানুষের নাম/সম্পর্ক।",
+      placeholder: "Unwind habit: ...\nTrusted person I can talk to: ...",
+      placeholderBn: "মন হালকা করার অভ্যাস: ...\nবিশ্বস্ত মানুষ: ...",
+      checklist: [
+        "Practised 3 slow, steady breaths without checking a screen",
+        "Identified one trusted person or professional avenue for support",
+      ],
+      checklistBn: [
+        "স্ক্রিন ছাড়া ৩ বার ধীর ও শান্ত শ্বাস নেওয়ার অনুশীলন করেছি",
+        "প্রয়োজনে কথা বলার মতো একজন বিশ্বস্ত মানুষ চিহ্নিত করেছি",
+      ],
+    },
+    quiz: [
+      {
+        q: "What should you do if stress or emotional distress lasts for weeks and disrupts daily life?",
+        qBn: "মানসিক চাপ বা কষ্ট যদি কয়েক সপ্তাহ ধরে চলতে থাকে এবং দৈনন্দিন কাজে ব্যাঘাত ঘটায়, তবে কী করা উচিত?",
+        opts: [
+          "Keep it completely secret and rely only on self-help tips",
+          "Reach out to a trusted person, doctor, or qualified mental-health professional",
+        ],
+        optsBn: [
+          "সম্পূর্ণ গোপন রেখে শুধু নিজেই চেষ্টা চালিয়ে যাওয়া",
+          "বিশ্বস্ত মানুষ, চিকিৎসক বা যোগ্য মানসিক স্বাস্থ্য বিশেষজ্ঞের সহায়তা নেওয়া",
+        ],
+        correct: 1,
+        explain: "Self-care habits help everyday stress, but persistent distress deserves trusted human and professional support.",
+        explainBn: "দৈনন্দিন অভ্যাস সাধারণ চাপ কমায়, তবে দীর্ঘস্থায়ী কষ্টে বিশ্বস্ত মানুষ ও পেশাদার সহায়তা নেওয়া জরুরি।",
+      },
+      {
+        q: "Can an educational quiz or AI companion diagnose a mental-health condition?",
+        qBn: "কোনো শিক্ষামূলক কুইজ বা এআই সহচর কি মানসিক স্বাস্থ্য পরিস্থিতি নির্ণয় (Diagnose) করতে পারে?",
+        opts: [
+          "Yes, a short quiz gives a medical diagnosis",
+          "No — only qualified professionals can assess or diagnose health conditions",
+        ],
+        optsBn: [
+          "হ্যাঁ, ছোট কুইজ থেকেই রোগ নির্ণয় করা যায়",
+          "না — কেবল যোগ্য স্বাস্থ্য বিশেষজ্ঞই মূল্যায়ন বা রোগ নির্ণয় করতে পারেন",
+        ],
+        correct: 1,
+        explain: "Agami's lessons and Ask Agami are strictly educational and never replace qualified clinical care.",
+        explainBn: "আগামীর পাঠ ও সহায়তা কেবল শিক্ষামূলক সচেতনতার জন্য, চিকিৎসকের বিকল্প নয়।",
+      },
+    ],
+  },
+  {
+    id: "mental-health-2",
+    domain: "mental-health",
+    title: "Healthy Boundaries, Sleep Routines & Supporting a Friend",
+    titleBn: "সুস্থ সীমারেখা, ঘুমের রুটিন ও বন্ধুকে সহায়তা করা",
+    desc: "Practical ways to set respectful boundaries, protect rest and digital well-being, and listen safely when a friend is struggling.",
+    descBn: "সম্মানজনক সীমারেখা তৈরি, ঘুম ও ডিজিটাল সুস্থতা রক্ষা এবং কোনো বন্ধু কষ্টে থাকলে কীভাবে নিরাপদভাবে পাশে থাকবেন তা জানুন।",
+    duration: "20 min",
+    durationMinutes: 20,
+    difficulty: "Beginner",
+    langTag: "EN/BN",
+    format: "Guided Practice",
+    sections: {
+      what: "Healthy boundaries, steady sleep routines, and compassionate listening are everyday habits that protect emotional energy and strengthen respectful relationships.",
+      why: "Constant late-night scrolling, saying 'yes' to every demand, or feeling unsure how to respond when a friend is upset can quietly drain well-being.",
+      core: [
+        "Respectful boundaries: Saying 'I need time to rest tonight, let's talk tomorrow' protects your energy without being unkind.",
+        "Sleep & digital well-being: Keeping a consistent wake-up time and pausing bright screens 30 minutes before sleep supports calmer mood and focus.",
+        "Supporting a friend safely: Listen without judging or rushing to 'fix' everything. Acknowledge their feelings and encourage connecting with a trusted adult, family member, or qualified professional — you do not have to carry someone else's crisis alone.",
+      ],
+      examples: [
+        "Silencing non-urgent group notifications after 10:30 PM to protect sleep.",
+        "Telling a stressed friend: 'I'm really glad you told me. Let's talk to a counsellor or trusted family member together.'",
+      ],
+      misconceptions: [
+        {
+          myth: "Being a good friend means solving every problem yourself and keeping serious safety worries secret.",
+          reality: "Listening warmly matters, and involving a trusted adult or professional when someone is unsafe is an act of care, not betrayal.",
+        },
+      ],
+      refs: [
+        "WHO — Adolescent and adult mental health promotion & supportive listening guidance.",
+      ],
+    },
+    sectionsBn: {
+      what: "সুস্থ সীমারেখা, নিয়মিত ঘুম ও সহানুভূতিশীলভাবে শোনা — এগুলো প্রতিদিনের এমন অভ্যাস যা মানসিক শক্তি ও পারস্পরিক সম্পর্ককে সুস্থ রাখে।",
+      why: "রাত জেগে অতিরিক্ত মোবাইল ব্যবহার, সব অনুরোধে 'হ্যাঁ' বলা বা বন্ধুর মন খারাপ হলে কী বলবেন তা না জানা — এসবই মানসিক ক্লান্তি বাড়াতে পারে।",
+      core: [
+        "সম্মানজনক সীমারেখা: 'আমার আজ বিশ্রাম দরকার, আমরা কাল কথা বলি' — এভাবে ভদ্রভাবে নিজের সময় রক্ষা করা যায়।",
+        "ঘুম ও ডিজিটাল সুস্থতা: প্রতিদিন নির্দিষ্ট সময়ে ওঠা এবং ঘুমের ৩০ মিনিট আগে স্ক্রিন বন্ধ রাখলে মন শান্ত ও সতেজ থাকে।",
+        "বন্ধুকে নিরাপদ সহায়তা: বিচার না করে বা সবকিছু একাই সমাধান করার চেষ্টা না করে মন দিয়ে শুনুন। প্রয়োজনে বিশ্বস্ত অভিভাবক, শিক্ষক বা পেশাদার সহায়তা নিতে উৎসাহিত করুন।",
+      ],
+      examples: [
+        "রাত ১০:৩০-এর পর অপ্রয়োজনীয় নোটিফিকেশন মিউট রেখে ঘুমের প্রস্তুতি নেওয়া।",
+        "কষ্টে থাকা বন্ধুকে বলা: 'তুমি আমাকে বলেছো এতে ভালো লাগছে; চলো আমরা বিশ্বস্ত কারও বা চিকিৎসকের পরামর্শ নিই।'",
+      ],
+      misconceptions: [
+        {
+          myth: "ভালো বন্ধু হতে হলে বন্ধুর সব সমস্যা একাই সমাধান করতে হয় এবং বিপজ্জনক কথাও গোপন রাখতে হয়।",
+          reality: "মন দিয়ে শোনা গুরুত্বপূর্ণ, তবে কেউ অনিরাপদ অবস্থায় থাকলে বিশ্বস্ত বড় মানুষ বা পেশাদারকে জানানো প্রকৃত দায়িত্বশীলতা।",
+        },
+      ],
+      refs: [
+        "বিশ্ব স্বাস্থ্য সংস্থা (WHO) — সহায়ক শ্রবণ ও মানসিক সুস্থতা বিষয়ক শিক্ষামূলক তথ্য।",
+      ],
+    },
+    practice: {
+      prompt: "Write down one polite boundary sentence you can use this week, or one sleep-routine adjustment you want to try.",
+      promptBn: "এই সপ্তাহে ব্যবহার করার মতো একটি ভদ্র সীমারেখা বাক্য অথবা ঘুমের রুটিনের একটি ছোট পরিবর্তন লিখে রাখুন।",
+      placeholder: "Polite boundary or sleep habit: ...",
+      placeholderBn: "সীমারেখা বাক্য বা ঘুমের অভ্যাস: ...",
+      checklist: [
+        "Chose a realistic screen-free wind-down window before sleep",
+        "Remembered to involve trusted adults/professionals if a friend is in serious distress",
+      ],
+      checklistBn: [
+        "ঘুমের আগে স্ক্রিন-মুক্ত একটি শান্ত সময় ঠিক করেছি",
+        "কোনো বন্ধু গভীর সংকটে থাকলে বিশ্বস্ত মানুষ বা পেশাদারকে যুক্ত করার কথা মনে রেখেছি",
+      ],
+    },
+    quiz: [
+      {
+        q: "When a friend shares that they are feeling deeply overwhelmed or unsafe, what is the healthiest response?",
+        qBn: "কোনো বন্ধু যদি খুব অস্থির বা অনিরাপদ বোধ করার কথা জানায়, তবে সবচেয়ে সুস্থ পদক্ষেপ কী?",
+        opts: [
+          "Promise to keep everything secret and try to handle a crisis completely alone",
+          "Listen without judging and help connect them with a trusted adult, family member, or qualified professional",
+        ],
+        optsBn: [
+          "সবকিছু গোপন রেখে একাই পুরো সংকট সামলানোর চেষ্টা করা",
+          "বিচার না করে মন দিয়ে শোনা এবং বিশ্বস্ত অভিভাবক, শিক্ষক বা পেশাদার সহায়তার সাথে যুক্ত হতে সাহায্য করা",
+        ],
+        correct: 1,
+        explain: "Supportive listening paired with trusted human or professional help keeps both you and your friend safe.",
+        explainBn: "সহানুভূতিশীল শ্রবণের পাশাপাশি বিশ্বস্ত মানুষ ও পেশাদার সহায়তা যুক্ত করা সবার নিরাপত্তার জন্য জরুরি।",
+      },
+    ],
+  },
 ];
 
 export function getLessonById(id: string): LessonItem | undefined {

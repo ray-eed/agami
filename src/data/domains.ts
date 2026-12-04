@@ -27,6 +27,19 @@ export const DOMAINS: DomainItem[] = [
     featured: true,
   },
   {
+    id: "mental-health",
+    nameEn: "Mental Health & Well-being",
+    nameBn: "মানসিক স্বাস্থ্য ও সুস্থতা",
+    descEn:
+      "Educational awareness on stress, emotional regulation, healthy boundaries, sleep habits, supporting a friend, and knowing when to seek trusted help.",
+    descBn:
+      "মানসিক চাপ, আবেগীয় সচেতনতা, সুস্থ সীমারেখা, ঘুমের রুটিন, বন্ধুকে সহায়তা করা ও কখন পেশাদার সাহায্য নেওয়া উচিত তা বোঝার শিক্ষামূলক পাঠ।",
+    topicsEn: ["Stress & burnout", "Emotional awareness", "Boundaries", "Sleep & routines", "Seeking support"],
+    topicsBn: ["মানসিক চাপ", "আবেগ সচেতনতা", "সুস্থ সীমারেখা", "ঘুম ও রুটিন", "সহায়তা চাওয়া"],
+    accent: "lilac",
+    featured: true,
+  },
+  {
     id: "career",
     nameEn: "Career & Global Readiness",
     nameBn: "ক্যারিয়ার ও বৈশ্বিক প্রস্তুতি",
@@ -48,7 +61,7 @@ export const DOMAINS: DomainItem[] = [
     descBn: "মৌলিক অধিকার, নাগরিক দায়িত্ব, ডিজিটাল অধিকার, টেকসই উন্নয়ন ও সাংস্কৃতিক বৈচিত্র্য সম্পর্কে ধারণা।",
     topicsEn: ["Civic responsibility", "Digital rights", "Sustainability", "Diversity"],
     topicsBn: ["নাগরিক দায়িত্ব", "ডিজিটাল অধিকার", "পরিবেশ ও টেকসইতা"],
-    accent: "lilac",
+    accent: "heavenly",
   },
   {
     id: "creativity",
@@ -59,7 +72,7 @@ export const DOMAINS: DomainItem[] = [
     descBn: "গল্প বলা, সৃজনশীল লেখালেখি, সমালোচনামূলক চিন্তা, আত্মবিশ্বাস ও সমস্যা সমাধানের দক্ষতা।",
     topicsEn: ["Storytelling", "Critical thinking", "Problem-solving", "Confidence"],
     topicsBn: ["গল্প বলা", "সমালোচনামূলক চিন্তা", "সমস্যা সমাধান"],
-    accent: "heavenly",
+    accent: "stardust",
   },
   {
     id: "academic",

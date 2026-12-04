@@ -1,6 +1,6 @@
 import React from "react";
 
-export type DomainIconKey = "life" | "career" | "society" | "creativity" | "academic";
+export type DomainIconKey = "life" | "mental-health" | "career" | "society" | "creativity" | "academic";
 export type NavRouteKey = "home" | "explore" | "ask" | "speech" | "career" | "mylearning" | "guide" | "profile";
 
 interface IconProps {
@@ -27,6 +27,14 @@ export const DomainIcon: React.FC<{ name: DomainIconKey; size?: number }> = ({ n
           <path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3z" />
           <path d="M12 9v6" />
           <path d="M9 12h6" />
+        </svg>
+      );
+    case "mental-health":
+      return (
+        <svg {...common}>
+          <path d="M12 20s-7-4.5-8.5-9.2C2.3 7.2 5 4 8.3 4c1.7 0 3 .9 3.7 2.1C12.7 4.9 14 4 15.7 4 19 4 21.7 7.2 20.5 10.8 19 15.5 12 20 12 20z" />
+          <path d="M12 9v4" />
+          <path d="M10 11h4" />
         </svg>
       );
     case "career":

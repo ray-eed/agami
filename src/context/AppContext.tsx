@@ -34,6 +34,7 @@ export interface ChatMessage {
   role: "user" | "bot";
   text: string;
   mode?: AskMode;
+  isSafetyNotice?: boolean;
 }
 
 export interface PracticeEntry {

@@ -139,7 +139,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid-3">
+        <div className="grid-2">
           {LEARNING_PATHS.map((path, idx) => (
             <LearningPathCard key={path.id} path={path} lang={lang} index={idx} />
           ))}

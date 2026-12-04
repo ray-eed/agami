@@ -70,4 +70,21 @@ export const LEARNING_PATHS: LearningPathItem[] = [
     },
     accent: "heavenly",
   },
+  {
+    id: "path-mental-health",
+    domain: "mental-health",
+    titleEn: "Emotional Well-being & Support Awareness",
+    titleBn: "মানসিক সুস্থতা ও সহায়তা সচেতনতা",
+    descEn: "Understand stress and overwhelm, practise healthy boundaries, and learn how to seek or offer supportive listening.",
+    descBn: "মানসিক চাপ ও অস্থিরতা বুঝুন, সুস্থ সীমারেখা তৈরি করুন এবং কখন বিশ্বস্ত মানুষের সহায়তা নেবেন তা জানুন।",
+    stepsEn: ["Lesson: Stress & Emotional Regulation", "Boundaries & Sleep Habits", "Knowing When to Seek Support"],
+    stepsBn: ["পাঠ: চাপ ও আবেগ নিয়ন্ত্রণ", "সুস্থ সীমারেখা ও ঘুমের রুটিন", "সহায়তা নেওয়ার উপায়"],
+    lessonId: "mental-health-1",
+    companionAction: {
+      labelEn: "Explore Well-being Lesson 2",
+      labelBn: "দ্বিতীয় পাঠ দেখুন",
+      route: "/learn/mental-health-2",
+    },
+    accent: "stardust",
+  },
 ];

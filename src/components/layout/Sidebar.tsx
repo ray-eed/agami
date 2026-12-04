@@ -9,12 +9,11 @@ export const Sidebar: React.FC = () => {
   const { lang, sidebarCollapsed, sidebarPosition } = state.prefs;
   const isBn = lang === "bn";
 
+  // Simplified 6-destination main navigation (AI tools live inside Ask Agami)
   const links: { to: string; label: string; icon: NavRouteKey; end?: boolean }[] = [
     { to: "/", label: isBn ? "হোম" : "Home", icon: "home", end: true },
-    { to: "/explore", label: isBn ? "এক্সপ্লোর" : "Explore", icon: "explore" },
+    { to: "/explore", label: isBn ? "শেখা অন্বেষণ" : "Explore Learning", icon: "explore" },
     { to: "/ask", label: isBn ? "আগামীকে জিজ্ঞাসা" : "Ask Agami", icon: "ask" },
-    { to: "/ask?tab=speech", label: isBn ? "স্পিচ কোচ" : "Speech Coach", icon: "speech" },
-    { to: "/ask?tab=career", label: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher", icon: "career" },
     { to: "/my-learning", label: isBn ? "আমার শেখা" : "My Learning", icon: "mylearning" },
     { to: "/guide", label: isBn ? "ব্যবহার নির্দেশিকা" : "User Guide", icon: "guide" },
     { to: "/profile", label: isBn ? "প্রোফাইল ও সেটিংস" : "Profile & Settings", icon: "profile" },
@@ -71,21 +70,7 @@ export const Sidebar: React.FC = () => {
               to={item.to}
               end={item.end}
               title={sidebarCollapsed ? item.label : undefined}
-              className={({ isActive }) => {
-                // Avoid marking Ask Agami active when ?tab=speech or ?tab=career is explicitly selected
-                const hash = typeof window !== "undefined" ? window.location.hash : "";
-                let active = isActive;
-                if (item.to === "/ask" && (hash.includes("tab=speech") || hash.includes("tab=career"))) {
-                  active = false;
-                }
-                if (item.to === "/ask?tab=speech") {
-                  active = hash.includes("tab=speech");
-                }
-                if (item.to === "/ask?tab=career") {
-                  active = hash.includes("tab=career");
-                }
-                return `sidebar-link ${active ? "active" : ""}`;
-              }}
+              className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
             >
               <NavIcon route={item.icon} size={19} />
               {!sidebarCollapsed && <span>{item.label}</span>}

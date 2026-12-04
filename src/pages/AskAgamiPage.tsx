@@ -43,53 +43,48 @@ export const AskAgamiPage: React.FC = () => {
   };
 
   const tabLabels: Record<AskTab, string> = {
-    companion: t.tabs.companion,
-    speech: t.tabs.speech,
-    career: t.tabs.career,
-    "ssc-hsc": isBn ? "SSC/HSC পরবর্তী খাত অন্বেষণ" : "Explore Fields After SSC/HSC",
+    companion: isBn ? "জিজ্ঞাসা ও ব্যাখ্যা" : "Ask & Explain",
+    speech: isBn ? "স্পিচ কোচ" : "Speech Coach",
+    career: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher",
+    "ssc-hsc": isBn ? "SSC/HSC ক্যারিয়ার" : "SSC/HSC Career Explorer",
   };
 
   return (
     <>
-      <Section variant="stardust" compact ariaLabel={t.title}>
-        <p className="eyebrow">{t.eyebrow}</p>
-        <h1>{t.title}</h1>
-        <p className="muted" style={{ maxWidth: "62ch", marginBottom: 16 }}>
-          {t.subtitle}
-        </p>
+      <Section variant="surface" compact ariaLabel={t.title}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 16 }}>
+          <div>
+            <span className="badge badge--lilac" style={{ marginBottom: 10 }}>
+              {t.eyebrow}
+            </span>
+            <h1 style={{ marginBottom: 6 }}>{t.title}</h1>
+            <p className="muted" style={{ maxWidth: "58ch", marginBottom: 0 }}>
+              {t.subtitle}
+            </p>
+          </div>
 
-        <div
-          role="note"
-          style={{
-            padding: "12px 16px",
-            borderRadius: "var(--radius-sm)",
-            backgroundColor: "var(--surface)",
-            border: "1px solid var(--border)",
-            fontSize: "0.9rem",
-            maxWidth: "74ch",
-            marginBottom: 20,
-          }}
-        >
+          <div className="ask-tool-switcher" role="tablist" aria-label={isBn ? "আগামী এআই টুলসমূহ" : "Ask Agami tools"}>
+            {(["companion", "speech", "career", "ssc-hsc"] as AskTab[]).map((tabKey) => (
+              <button
+                key={tabKey}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tabKey}
+                className={`ask-tool-btn ${activeTab === tabKey ? "is-active" : ""}`}
+                onClick={() => switchTab(tabKey)}
+              >
+                {tabLabels[tabKey]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className="muted" style={{ fontSize: "0.84rem", marginTop: 14, marginBottom: 0, maxWidth: "78ch" }}>
           {t.disclaimer}
-        </div>
-
-        <div className="pill-toggle-group" role="tablist" aria-label="Ask Agami tools">
-          {(["companion", "speech", "career", "ssc-hsc"] as AskTab[]).map((tabKey) => (
-            <button
-              key={tabKey}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tabKey}
-              className={`pill-toggle ${activeTab === tabKey ? "is-active" : ""}`}
-              onClick={() => switchTab(tabKey)}
-            >
-              {tabLabels[tabKey]}
-            </button>
-          ))}
-        </div>
+        </p>
       </Section>
 
-      <Section compact ariaLabel="Interactive companion workspace">
+      <Section compact ariaLabel="Active AI tool workspace">
         {activeTab === "companion" && <AskChat lesson={lesson} />}
         {activeTab === "speech" && <SpeechCoach />}
         {activeTab === "career" && <CareerMatcher />}

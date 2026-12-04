@@ -211,7 +211,7 @@ export const ExplorePage: React.FC = () => {
             <h3 style={{ marginBottom: 8 }}>{t.emptyTitle}</h3>
             <p style={{ marginBottom: 16 }}>{t.emptyHint}</p>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
-              {["Public speaking", "First aid", "Career", "Digital rights"].map((suggestion) => (
+              {["Public speaking", "First aid", "Mental health", "Career", "Digital rights"].map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
@@ -241,7 +241,7 @@ export const ExplorePage: React.FC = () => {
         <div className="section-head">
           <h2>{t.pathsHeading}</h2>
         </div>
-        <div className="grid-3">
+        <div className="grid-2">
           {LEARNING_PATHS.map((path, idx) => (
             <LearningPathCard key={path.id} path={path} lang={lang} index={idx} />
           ))}

@@ -7,12 +7,13 @@ import {
   EXPLORATION_AREAS,
 } from "../../data/careerMatcherData";
 import { getLessonById } from "../../data/lessons";
-import { ArrowRightIcon } from "../icons/DomainIcons";
+import { ArrowLeftIcon, ArrowRightIcon } from "../icons/DomainIcons";
 
 export const CareerMatcher: React.FC = () => {
   const { state } = useApp();
   const isBn = state.prefs.lang === "bn";
 
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [areaStatus, setAreaStatus] = useState<Record<string, ConfidenceChoice>>({
     communication: "somewhat",
     "people-care": "confident",
@@ -20,6 +21,7 @@ export const CareerMatcher: React.FC = () => {
     "digital-tech": "curious",
     "creative-design": "curious",
   });
+  const [enjoyedActivity, setEnjoyedActivity] = useState("helping");
   const [careerValue, setCareerValue] = useState("helping");
   const [educationStage, setEducationStage] = useState("HSC / College");
 
@@ -27,7 +29,7 @@ export const CareerMatcher: React.FC = () => {
     confidentAreas: Object.entries(areaStatus).filter(([, v]) => v === "confident").map(([k]) => k),
     lessConfidentAreas: Object.entries(areaStatus).filter(([, v]) => v === "not-confident").map(([k]) => k),
     curiousAreas: Object.entries(areaStatus).filter(([, v]) => v === "curious").map(([k]) => k),
-    enjoyedActivity: "",
+    enjoyedActivity,
     careerValue,
     educationStage,
     areaStatus,
@@ -36,40 +38,52 @@ export const CareerMatcher: React.FC = () => {
   const choices: { value: ConfidenceChoice; en: string; bn: string }[] = [
     { value: "confident", en: "Confident", bn: "আত্মবিশ্বাসী" },
     { value: "somewhat", en: "Somewhat confident", bn: "মোটামুটি" },
-    { value: "not-confident", en: "Not confident yet", bn: "এখনো আত্মবিশ্বাস কম" },
-    { value: "curious", en: "Curious / want to explore", bn: "আগ্রহী / শিখতে চাই" },
+    { value: "not-confident", en: "Not confident yet / want to improve", bn: "আত্মবিশ্বাস কম / শিখতে চাই" },
+    { value: "curious", en: "Curious / want to explore", bn: "আগ্রহী / অন্বেষণ করতে চাই" },
     { value: "not-interested", en: "Not interested", bn: "আগ্রহ নেই" },
-    { value: "not-sure", en: "Not sure", bn: "নিশ্চিত নই" },
+    { value: "not-sure", en: "Not sure / skip", bn: "নিশ্চিত নই / এড়িয়ে যান" },
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+    <div style={{ maxWidth: 880, marginInline: "auto", display: "flex", flexDirection: "column", gap: 20 }}>
+      {/* Step indicator */}
       <div className="card" style={{ backgroundColor: "var(--stardust-soft)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <div>
             <span className="badge badge--gold" style={{ marginBottom: 8 }}>
-              {isBn ? "আত্মবিশ্বাস-ভিত্তিক অন্বেষণ (প্রোটোটাইপ)" : "Confidence-Aware Career Explorer (Prototype)"}
+              {isBn ? "ধাপে ধাপে অন্বেষণ (প্রোটোটাইপ)" : "Step-by-step Explorer (Prototype)"}
             </span>
             <h2 style={{ marginBottom: 4 }}>{isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher"}</h2>
-            <p className="muted" style={{ fontSize: "0.92rem", marginBottom: 0 }}>
+            <p className="muted" style={{ fontSize: "0.9rem", marginBottom: 0 }}>
               {isBn
-                ? "আত্মবিশ্বাস স্থায়ী যোগ্যতা নয় — যে বিষয়ে এখনো আত্মবিশ্বাস কম, সেটিও শেখার মাধ্যমে অর্জন করা সম্ভব।"
-                : "Confidence is not fixed ability. Areas where you feel less confident today are never closed off — they simply show where starter practice helps."}
+                ? "যেকোনো প্রশ্ন এড়িয়ে যেতে পারেন বা উত্তর পরিবর্তন করতে পারেন। আত্মবিশ্বাস কম থাকা মানে পথ বন্ধ হওয়া নয়।"
+                : "Skip any question or change answers anytime. Lower confidence today never excludes you from exploring a field."}
             </p>
           </div>
-          <Link to="/learn/career-discovery-1" className="btn btn--secondary btn--sm">
-            {isBn ? "ক্যারিয়ার পাঠ পড়ুন" : "Career Discovery lesson"}
-          </Link>
+          <div className="pill-toggle-group">
+            {[1, 2, 3, 4].map((num) => (
+              <button
+                key={num}
+                type="button"
+                className={`pill-toggle ${step === num ? "is-active" : ""}`}
+                onClick={() => setStep(num as 1 | 2 | 3 | 4)}
+                style={{ padding: "6px 12px", fontSize: "0.82rem" }}
+              >
+                {num === 4 ? (isBn ? "ফলাফল" : "Results") : `${isBn ? "ধাপ" : "Step"} ${num}`}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="grid-2" style={{ alignItems: "start" }}>
-        {/* Left: Confidence & Interest Mapper */}
+      {/* Step 1: Confidence & Curiosity */}
+      {step === 1 && (
         <div className="card">
           <h3 style={{ marginBottom: 14 }}>
-            {isBn ? "১. কোন ক্ষেত্রে আপনার অনুভূতি কেমন?" : "1. How do you feel about these areas right now?"}
+            {isBn
+              ? "ধাপ ১: কোন ক্ষেত্রগুলোতে আপনার আগ্রহ বা আত্মবিশ্বাস কেমন?"
+              : "Step 1: How do you feel about these areas right now?"}
           </h3>
-
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {EXPLORATION_AREAS.map((area) => (
               <label key={area.id}>
@@ -91,58 +105,134 @@ export const CareerMatcher: React.FC = () => {
                 </select>
               </label>
             ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStep(2)}>
+              {isBn ? "এড়িয়ে যান" : "Skip"}
+            </button>
+            <button type="button" className="btn btn--primary btn--sm" onClick={() => setStep(2)}>
+              <span>{isBn ? "পরবর্তী ধাপ" : "Next step"}</span>
+              <ArrowRightIcon size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
+      {/* Step 2: Activities & Values */}
+      {step === 2 && (
+        <div className="card">
+          <h3 style={{ marginBottom: 14 }}>
+            {isBn ? "ধাপ ২: কোন ধরনের কাজ ও মূল্যবোধ আপনার পছন্দ?" : "Step 2: Which activities & values matter to you?"}
+          </h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <label>
-              <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, marginBottom: 5 }}>
-                {isBn ? "২. ভবিষ্যৎ কাজে কোন বিষয়টি আপনার কাছে বেশি গুরুত্বপূর্ণ?" : "2. What matters most to you in future work?"}
+              <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, marginBottom: 6 }}>
+                {isBn ? "কোন ধরনের কাজ করতে আনন্দ পান?" : "What kinds of activities do you enjoy?"}
               </span>
-              <select className="select" value={careerValue} onChange={(e) => setCareerValue(e.target.value)}>
-                <option value="helping">{isBn ? "মানুষকে সরাসরি সাহায্য করা" : "Helping people directly"}</option>
-                <option value="creativity">{isBn ? "সৃজনশীলতা ও প্রকাশ" : "Creativity & expression"}</option>
-                <option value="building">{isBn ? "বাস্তব কিছু নির্মাণ বা ব্যবসা" : "Building tools or business"}</option>
-                <option value="research">{isBn ? "গবেষণা ও বিশ্লেষণ" : "Research & problem-solving"}</option>
-                <option value="stability">{isBn ? "স্থায়িত্ব ও স্পষ্ট কাঠামো" : "Stability & clear growth"}</option>
+              <select className="select" value={enjoyedActivity} onChange={(e) => setEnjoyedActivity(e.target.value)}>
+                <option value="helping">{isBn ? "মানুষকে সাহায্য ও শেখানো" : "People-focused & helping"}</option>
+                <option value="analytical">{isBn ? "বিশ্লেষণ ও সমস্যা সমাধান" : "Analytical & problem-solving"}</option>
+                <option value="creative">{isBn ? "সৃজনশীল লেখা ও ডিজাইন" : "Creative & storytelling"}</option>
+                <option value="practical">{isBn ? "হাতে-কলমে বা কারিগরি কাজ" : "Practical, technical & organizing"}</option>
               </select>
             </label>
 
             <label>
-              <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, marginBottom: 5 }}>
-                {isBn ? "৩. বর্তমান শিক্ষা বা জীবনের স্তর" : "3. Current stage"}
+              <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, marginBottom: 6 }}>
+                {isBn ? "ভবিষ্যৎ কাজে কী সবচেয়ে গুরুত্বপূর্ণ?" : "What matters most in a future career?"}
               </span>
-              <select className="select" value={educationStage} onChange={(e) => setEducationStage(e.target.value)}>
-                <option value="SSC">SSC / Secondary</option>
-                <option value="HSC / College">HSC / College</option>
-                <option value="University / Vocational">University / Vocational</option>
-                <option value="Working / Career Shift">Working / Career Shift</option>
+              <select className="select" value={careerValue} onChange={(e) => setCareerValue(e.target.value)}>
+                <option value="helping">{isBn ? "মানুষের উপকার করা" : "Helping people directly"}</option>
+                <option value="creativity">{isBn ? "সৃজনশীল স্বাধীনতা" : "Creativity & expression"}</option>
+                <option value="building">{isBn ? "বাস্তব কিছু গড়ে তোলা / ব্যবসা" : "Building tools or business"}</option>
+                <option value="research">{isBn ? "গবেষণা ও গভীর জ্ঞান" : "Research & problem-solving"}</option>
+                <option value="stability">{isBn ? "স্থায়িত্ব ও স্পষ্ট অগ্রগতি" : "Stability & steady growth"}</option>
               </select>
             </label>
           </div>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginTop: 18 }}>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStep(1)}>
+              <ArrowLeftIcon size={14} />
+              <span>{isBn ? "পূর্ববর্তী" : "Back"}</span>
+            </button>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStep(3)}>
+                {isBn ? "এড়িয়ে যান" : "Skip"}
+              </button>
+              <button type="button" className="btn btn--primary btn--sm" onClick={() => setStep(3)}>
+                <span>{isBn ? "পরবর্তী ধাপ" : "Next step"}</span>
+                <ArrowRightIcon size={14} />
+              </button>
+            </div>
+          </div>
         </div>
+      )}
 
-        {/* Right: Exploratory Recommendations */}
+      {/* Step 3: Stage */}
+      {step === 3 && (
+        <div className="card">
+          <h3 style={{ marginBottom: 14 }}>
+            {isBn ? "ধাপ ৩: বর্তমান শিক্ষা বা জীবনের পর্যায় (ঐচ্ছিক)" : "Step 3: Current education or life stage (optional)"}
+          </h3>
+          <label>
+            <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, marginBottom: 6 }}>
+              {isBn ? "বর্তমান পর্যায়" : "Current stage"}
+            </span>
+            <select className="select" value={educationStage} onChange={(e) => setEducationStage(e.target.value)}>
+              <option value="Prefer not to say">{isBn ? "উল্লেখ করতে চাই না" : "Prefer not to say"}</option>
+              <option value="SSC">SSC / Secondary</option>
+              <option value="HSC / College">HSC / College</option>
+              <option value="University / Vocational">University / Vocational</option>
+              <option value="Working / Career Shift">Working / Career Shift</option>
+            </select>
+          </label>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginTop: 18 }}>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStep(2)}>
+              <ArrowLeftIcon size={14} />
+              <span>{isBn ? "পূর্ববর্তী" : "Back"}</span>
+            </button>
+            <button type="button" className="btn btn--primary btn--sm" onClick={() => setStep(4)}>
+              <span>{isBn ? "প্রস্তাবনা দেখুন" : "See exploratory suggestions"}</span>
+              <ArrowRightIcon size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Step 4: Exploratory Results */}
+      {step === 4 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <h3 style={{ margin: 0 }}>
+              {isBn ? "আপনার জন্য অন্বেষণযোগ্য ক্ষেত্রসমূহ" : "Exploratory Career Areas for You"}
+            </h3>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStep(1)}>
+              {isBn ? "উত্তর পরিবর্তন করুন" : "Adjust answers"}
+            </button>
+          </div>
+
           {recommendations.map((rec) => (
-            <div key={rec.id} className="card" style={{ backgroundColor: "var(--surface-subtle)" }}>
+            <div key={rec.id} className="card">
               <span className="badge badge--heavenly" style={{ marginBottom: 8 }}>
-                {isBn ? "অন্বেষণযোগ্য ক্ষেত্র" : "Exploratory direction"}
+                {isBn ? "সম্ভাব্য অন্বেষণ" : "Worth exploring"}
               </span>
               <h3 style={{ marginBottom: 6 }}>{isBn ? rec.areaBn : rec.areaEn}</h3>
-              <p className="muted" style={{ fontSize: "0.9rem", marginBottom: 12 }}>
+              <p className="muted" style={{ fontSize: "0.92rem", marginBottom: 12 }}>
                 {isBn ? rec.whyExploreBn : rec.whyExploreEn}
               </p>
 
-              <div className="grid-2" style={{ gap: 10, marginBottom: 12 }}>
+              <div className="grid-2" style={{ gap: 12, marginBottom: 12 }}>
                 <div>
-                  <strong style={{ fontSize: "0.84rem" }}>{isBn ? "প্রয়োজনীয় দক্ষতা:" : "Commonly used skills:"}</strong>
-                  <ul className="lesson-list" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+                  <strong style={{ fontSize: "0.85rem" }}>{isBn ? "ব্যবহৃত দক্ষতা:" : "Commonly used skills:"}</strong>
+                  <ul className="lesson-list" style={{ fontSize: "0.86rem", marginTop: 4 }}>
                     {(isBn ? rec.skillsUsedBn : rec.skillsUsedEn).map((s) => (
                       <li key={s}>{s}</li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <strong style={{ fontSize: "0.84rem" }}>{isBn ? "যেগুলো চর্চা করতে পারেন:" : "Skills to build:"}</strong>
-                  <ul className="lesson-list" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+                  <strong style={{ fontSize: "0.85rem" }}>{isBn ? "পরবর্তী যে দক্ষতা গড়তে পারেন:" : "Skills to develop next:"}</strong>
+                  <ul className="lesson-list" style={{ fontSize: "0.86rem", marginTop: 4 }}>
                     {(isBn ? rec.skillsToBuildBn : rec.skillsToBuildEn).map((s) => (
                       <li key={s}>{s}</li>
                     ))}
@@ -150,8 +240,8 @@ export const CareerMatcher: React.FC = () => {
                 </div>
               </div>
 
-              <p style={{ fontSize: "0.86rem", marginBottom: 10 }}>
-                <strong>{isBn ? "পরবর্তী ধাপ: " : "Next step: "}</strong>
+              <p style={{ fontSize: "0.88rem", marginBottom: 12 }}>
+                <strong>{isBn ? "পরবর্তী পদক্ষেপ: " : "Suggested next step: "}</strong>
                 {isBn ? rec.nextStepBn : rec.nextStepEn}
               </p>
 
@@ -168,9 +258,9 @@ export const CareerMatcher: React.FC = () => {
                 })}
               </div>
 
-              <details style={{ fontSize: "0.84rem" }}>
+              <details style={{ fontSize: "0.85rem" }}>
                 <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-                  {isBn ? "সিদ্ধান্তের আগে যে প্রশ্নগুলো যাচাই করবেন" : "Questions to investigate before deciding"}
+                  {isBn ? "সিদ্ধান্তের আগে যে প্রশ্নগুলো যাচাই করবেন" : "Questions to investigate"}
                 </summary>
                 <ul className="lesson-list" style={{ marginTop: 6 }}>
                   {(isBn ? rec.questionsToAskBn : rec.questionsToAskEn).map((q) => (
@@ -181,7 +271,7 @@ export const CareerMatcher: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 };

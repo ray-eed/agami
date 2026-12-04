@@ -11,10 +11,10 @@
   --text: #2A3853;
   --muted: #4A5873;
   --bg: #F5F3E7;
-  --surface: #FFFDF7;
+  --surface: #FFFEFA;
   --surface-subtle: #EFECE0;
-  --border: #DDD8EA;
-  --on-deep: #FFFDF7;
+  --border: #E5E0D4;
+  --on-deep: #FFFEFA;
 
   /* Intentional soft tints derived from Celestial Radiance */
   --midnight-hover: #1E293D;
