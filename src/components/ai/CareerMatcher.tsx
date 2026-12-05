@@ -84,13 +84,14 @@ export const CareerMatcher: React.FC = () => {
               ? "ধাপ ১: কোন ক্ষেত্রগুলোতে আপনার আগ্রহ বা আত্মবিশ্বাস কেমন?"
               : "Step 1: How do you feel about these areas right now?"}
           </h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="stack-sm">
             {EXPLORATION_AREAS.map((area) => (
-              <label key={area.id}>
-                <span style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, marginBottom: 5 }}>
+              <div key={area.id} className="career-area-row">
+                <label htmlFor={`career-area-${area.id}`} style={{ fontSize: "0.9rem", fontWeight: 600 }}>
                   {isBn ? area.labelBn : area.labelEn}
-                </span>
+                </label>
                 <select
+                  id={`career-area-${area.id}`}
                   className="select"
                   value={areaStatus[area.id]}
                   onChange={(e) =>
@@ -103,7 +104,7 @@ export const CareerMatcher: React.FC = () => {
                     </option>
                   ))}
                 </select>
-              </label>
+              </div>
             ))}
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>

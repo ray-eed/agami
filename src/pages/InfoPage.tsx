@@ -18,7 +18,7 @@ export const InfoPage: React.FC = () => {
             "মূল শিক্ষামূলক পাঠগুলো শিক্ষার্থীর জন্য বিনামূল্যে উন্মুক্ত রাখা হয়েছে।",
           ]
         : [
-            "Agami (আগামী) — Skills for Life is an inclusive lifelong-learning platform focused on practical everyday skills across safety, communication, career readiness, civic awareness, creativity, and foundational knowledge.",
+            "Agami (আগামী) — Skills for Life is an inclusive lifelong-learning platform focused on practical everyday skills across safety, mental well-being, communication, career readiness, civic awareness, creativity, and foundational knowledge.",
             "Core lessons are designed to remain free and accessible for learners without mandatory sign-ups or paywalls.",
           ],
     },
@@ -26,24 +26,30 @@ export const InfoPage: React.FC = () => {
       title: isBn ? "অ্যাক্সেসিবিলিটি বিবৃতি" : "Accessibility Statement",
       body: isBn
         ? [
-            "আগামীতে হালকা (Light) বোটানিক্যাল থিমকে ডিফল্ট রাখা হয়েছে এবং পড়া সহজ করতে লেখার আকার, হাই কন্ট্রাস্ট, রিডিউস মোশন ও দ্বিভাষিক (বাংলা/ইংরেজি) নিয়ন্ত্রণ রয়েছে।",
+            "আগামীতে হালকা (Light) সেলেস্টিয়াল রেডিয়েন্স (Celestial Radiance) থিমকে ডিফল্ট রাখা হয়েছে এবং পড়া সহজ করতে অ্যাপ জুম, লেখার আকার, লাইনের দূরত্ব, হাই কন্ট্রাস্ট, লিংক হাইলাইট, রিডিউস মোশন ও দ্বিভাষিক (বাংলা/ইংরেজি) নিয়ন্ত্রণ রয়েছে।",
+            "টেক্সট-টু-স্পিচ (শুনুন) ফিচারটি ব্রাউজারে থাকা প্রকৃত ভয়েস ব্যবহার করে এবং বাংলা ভয়েস না থাকলে ভুল ইংরেজি উচ্চারণে না পড়ে স্পষ্টভাবে লিখিত বিকল্প দেখায়।",
             "প্রতিটি পৃষ্ঠায় কীবোর্ড নেভিগেশন, স্কিপ-টু-কনটেন্ট লিংক এবং রঙের পাশাপাশি লিখিত লেবেল ব্যবহার করা হয়েছে।",
           ]
         : [
-            "Agami is built around readable contrast, a calm light botanical default, semantic landmarks, skip-to-content navigation, and clear focus indicators.",
-            "From Profile & Accessibility, learners can adjust text scale, high-contrast borders, reduced motion, captions/transcripts preference, optional dark mode, and English / বাংলা language support.",
+            "Agami is built around readable contrast, the calm light Celestial Radiance default, semantic landmarks, skip-to-content navigation, and clear focus indicators.",
+            "From Profile & Settings, learners can adjust app zoom, text size, line height, high-contrast borders, highlighted links, reduced motion, captions/transcripts preference, optional dark mode, voice selection, and English / বাংলা language support.",
+            "Read-aloud controls rely on native browser speech synthesis and keep readable text available whenever a compatible voice is absent.",
           ],
     },
     privacy: {
       title: isBn ? "গোপনীয়তা ও প্রোটোটাইপ তথ্য" : "Privacy & Prototype Notice",
       body: isBn
         ? [
-            "এই স্ট্যাটিক ফ্রন্টএন্ড প্রোটোটাইপে আপনার পাঠের অগ্রগতি, কুইজের স্কোর ও সেটিংস কেবল আপনার ব্রাউজারের লোকাল স্টোরেজে (localStorage) সংরক্ষিত থাকে — কোনো সার্ভারে পাঠানো হয় না।",
-            "'আগামীকে জিজ্ঞাসা' অংশের উত্তরগুলো প্রদর্শনের জন্য তৈরি ডেমো যুক্তিতে কাজ করে এবং কোনো মেডিকেল বা আইনি পেশাদারের বিকল্প নয়।",
+            "স্থানীয় অগ্রগতি সংরক্ষণ: এই স্ট্যাটিক ফ্রন্টএন্ড প্রোটোটাইপে আপনার পাঠের অগ্রগতি, কুইজের স্কোর, অনুশীলন নোট ও সেটিংস কেবল আপনার ব্রাউজারের লোকাল স্টোরেজে (localStorage) সংরক্ষিত থাকে — আগামীর কোনো নিজস্ব সার্ভারে পাঠানো হয় না।",
+            "মাইক্রোফোন ও ভয়েস ইনপুট (Speech-to-Text): ভয়েস ইনপুট বোতামে ক্লিক করলেই কেবল ব্রাউজার মাইক্রোফোনের অনুমতি চায়। ব্রাউজারভেদে স্পিচ রেকগনিশন ফিচার অডিওকে আপনার ব্রাউজার বা অপারেটিং সিস্টেম নির্ধারিত স্পিচ সার্ভিসে প্রক্রিয়াকরণ করতে পারে — তবে আগামী নিজে কোনো অডিও রেকর্ডিং সংরক্ষণ বা সংগ্রহ করে না।",
+            "টেক্সট-টু-স্পিচ (Audio Playback): 'শুনুন' বাটনের অডিও আপনার ব্রাউজার ও ডিভাইসে ইনস্টল থাকা স্থানীয় ভয়েসের মাধ্যমে তৈরি হয়।",
+            "প্রোটোটাইপ সীমাবদ্ধতা: 'আগামীকে জিজ্ঞাসা', 'ক্যারিয়ার ম্যাচার' এবং 'স্পিচ কোচ' স্থানীয় নিয়মভিত্তিক ডেমো যুক্তিতে কাজ করে। স্পিচ কোচ কেবল লিখিত বা ট্রান্সক্রাইব করা টেক্সটের কাঠামো দেখে — এটি কাঁচা অডিও বা উচ্চারণ মূল্যায়ন করে না এবং কোনো চিকিৎসা, আইনি বা জরুরি সেবার বিকল্প নয়।",
           ]
         : [
-            "This static frontend prototype stores your lesson progress, saved items, practice notes, and preferences strictly in your browser's localStorage. No personal data is transmitted to external servers or third-party AI APIs.",
-            "Ask Agami, the Speech Coach, and the Career Matcher operate on transparent client-side prototype logic and never claim to replace qualified medical, legal, or career professionals.",
+            "Local storage only: This static frontend prototype stores your lesson progress, saved items, practice notes, demo profile, and preferences strictly in your browser's localStorage. Agami does not operate a backend server or collect personal accounts.",
+            "Microphone & Speech-to-Text: Microphone permission is requested only when you click the Voice Input button. Depending on your browser vendor, browser SpeechRecognition may process spoken audio through a browser or platform speech service — Agami itself does not record, store, or transmit your audio.",
+            "Text-to-Speech output: Read-aloud playback is generated locally by your browser's native speechSynthesis engine using voices available on your device.",
+            "Prototype scope: Ask Agami, Career Matcher, and Speech Coach operate on transparent client-side prototype logic. Speech Coach evaluates written or transcribed drafts only — it does not assess raw audio pronunciation or vocal delivery, and never replaces qualified medical, legal, or career professionals.",
           ],
     },
     contact: {
@@ -69,7 +75,7 @@ export const InfoPage: React.FC = () => {
         </Link>
         <h1>{entry.title}</h1>
         {entry.body.map((paragraph) => (
-          <p key={paragraph} style={{ fontSize: "1.05rem", lineHeight: 1.7 }}>
+          <p key={paragraph} style={{ fontSize: "1.02rem", lineHeight: 1.72 }}>
             {paragraph}
           </p>
         ))}

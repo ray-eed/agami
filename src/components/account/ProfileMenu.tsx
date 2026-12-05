@@ -67,7 +67,7 @@ export const ProfileMenu: React.FC = () => {
             </svg>
           </span>
         )}
-        <span style={{ maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span className="profile-pill-name">
           {isDemo ? state.profile.displayName : isBn ? "অতিথি" : "Guest"}
         </span>
       </button>

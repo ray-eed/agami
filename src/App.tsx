@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./context/AppContext";
+import { VoiceProvider, useVoiceContext } from "./context/VoiceContext";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TopHeader } from "./components/layout/TopHeader";
 import { MobileNav } from "./components/layout/MobileNav";
@@ -17,12 +18,11 @@ import { InfoPage } from "./pages/InfoPage";
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
+  const { stop } = useVoiceContext();
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }, [pathname]);
+    stop();
+  }, [pathname, stop]);
   return null;
 };
 
@@ -59,10 +59,12 @@ const AppShell: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <AppProvider>
-      <HashRouter>
-        <ScrollToTop />
-        <AppShell />
-      </HashRouter>
+      <VoiceProvider>
+        <HashRouter>
+          <ScrollToTop />
+          <AppShell />
+        </HashRouter>
+      </VoiceProvider>
     </AppProvider>
   );
 };

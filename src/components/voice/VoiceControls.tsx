@@ -1,52 +1,66 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useApp } from "../../context/AppContext";
-import { useVoiceInput, useVoiceOutput } from "../../hooks/useVoice";
+import { detectTextLanguage, useVoiceContext } from "../../context/VoiceContext";
+import { useVoiceInput } from "../../hooks/useVoice";
 import { MicIcon, VolumeIcon } from "../icons/DomainIcons";
 
-export const VoiceInputButton: React.FC<{ onRecognized: (text: string) => void }> = ({ onRecognized }) => {
+interface VoiceInputButtonProps {
+  onRecognized: (text: string) => void;
+  inputLang?: "bn" | "en";
+}
+
+export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({ onRecognized, inputLang }) => {
   const { state } = useApp();
   const isBn = state.prefs.lang === "bn";
-  const { supported, status, start, stop } = useVoiceInput(state.prefs.lang, onRecognized);
+  const recognitionLang = inputLang || state.prefs.lang;
+  const { supported, status, errorCode, start, stop } = useVoiceInput(recognitionLang, onTranscriptSafe(onRecognized));
 
   const labelMap: Record<typeof status, string> = isBn
     ? {
-        idle: "ভয়েস ইনপুট",
-        listening: "শুনছি... থামতে ক্লিক করুন",
-        processing: "প্রক্রিয়াকরণ হচ্ছে...",
-        unsupported: "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়",
-        "permission-denied": "মাইক্রোফোনের অনুমতি পাওয়া যায়নি",
-        error: "ভয়েস ইনপুটে ত্রুটি হয়েছে; টাইপ করে ব্যবহার করুন",
+        idle: `ভয়েস ইনপুট (${recognitionLang === "bn" ? "বাংলা" : "English"}) — ক্লিক করে শুরু করুন`,
+        listening: "শুনছি... থামতে আবার ক্লিক করুন",
+        processing: "কথা টেক্সটে রূপান্তর হচ্ছে...",
+        unsupported: "এই ব্রাউজারে স্পিচ-টু-টেক্সট সমর্থিত নয়; কীবোর্ড ব্যবহার করুন",
+        "permission-denied": "মাইক্রোফোনের অনুমতি দেওয়া হয়নি; কীবোর্ডে লিখুন",
+        error: errorCode === "no-speech" ? "কোনো কথা শোনা যায়নি; আবার চেষ্টা করুন বা টাইপ করুন" : "ভয়েস ইনপুটে সমস্যা হয়েছে; টাইপ করে ব্যবহার করুন",
       }
     : {
-        idle: "Voice input",
+        idle: `Voice input (${recognitionLang === "bn" ? "Bangla" : "English"}) — click to start`,
         listening: "Listening... click to stop",
-        processing: "Processing...",
-        unsupported: "Voice input unsupported in this browser",
-        "permission-denied": "Microphone permission denied",
-        error: "Voice error — please use keyboard input",
+        processing: "Processing speech to text...",
+        unsupported: "Voice input unsupported in this browser; please type",
+        "permission-denied": "Microphone permission denied; keyboard input stays ready",
+        error: errorCode === "no-speech" ? "No speech detected; try again or type" : "Voice input error — please use keyboard input",
       };
 
   return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+    <div className="voice-input-wrap">
       <button
         type="button"
         className={`header-pill-btn ${status === "listening" ? "is-active" : ""}`}
         onClick={status === "listening" ? stop : start}
         disabled={!supported}
+        aria-pressed={status === "listening"}
         aria-label={labelMap[status]}
         title={labelMap[status]}
-        style={{
-          borderColor: status === "listening" ? "var(--midnight)" : undefined,
-          backgroundColor: status === "listening" ? "var(--lunar-gold-soft)" : undefined,
-        }}
       >
         <MicIcon size={16} />
-        <span style={{ fontSize: "0.8rem" }}>
-          {status === "listening" ? (isBn ? "শুনছি" : "Listening") : isBn ? "ভয়েস" : "Mic"}
+        <span>
+          {status === "listening"
+            ? isBn
+              ? "থামান"
+              : "Stop mic"
+            : status === "processing"
+            ? isBn
+              ? "প্রক্রিয়াকরণ..."
+              : "Processing..."
+            : isBn
+            ? "ভয়েস ইনপুট"
+            : "Voice input"}
         </span>
       </button>
-      {status !== "idle" && status !== "listening" && (
-        <span className="muted" style={{ fontSize: "0.76rem" }} role="status">
+      {status !== "idle" && (
+        <span className="voice-status-note" role="status" aria-live="polite">
           {labelMap[status]}
         </span>
       )}
@@ -54,77 +68,200 @@ export const VoiceInputButton: React.FC<{ onRecognized: (text: string) => void }
   );
 };
 
-export const SpeechOutputBar: React.FC<{ text: string; itemId: string }> = ({ text, itemId }) => {
+function onTranscriptSafe(fn: (text: string) => void) {
+  return (text: string) => {
+    const clean = text.trim();
+    if (clean) fn(clean);
+  };
+}
+
+interface SpeechOutputBarProps {
+  text: string;
+  itemId: string;
+  contentLang?: "bn" | "en";
+  label?: string;
+  compact?: boolean;
+  showVoiceSelector?: boolean;
+}
+
+const SPEECH_RATES = [0.75, 0.85, 1, 1.15, 1.25];
+
+export const SpeechOutputBar: React.FC<SpeechOutputBarProps> = ({
+  text,
+  itemId,
+  contentLang,
+  label,
+  compact = false,
+  showVoiceSelector = false,
+}) => {
   const { state, setPref } = useApp();
   const isBn = state.prefs.lang === "bn";
-  const { supported, status, activeId, hasBanglaVoice, isRegionalDialect, play, pause, resume, stop } =
-    useVoiceOutput(state.prefs.dialect, state.prefs.speechRate);
+  const {
+    supported,
+    status,
+    activeId,
+    sentenceIndex,
+    sentenceCount,
+    statusMessage,
+    banglaVoices,
+    englishVoices,
+    hasBanglaVoice,
+    hasEnglishVoice,
+    play,
+    pause,
+    resume,
+    stop,
+  } = useVoiceContext();
+
+  const resolvedContentLang: "bn" | "en" =
+    detectTextLanguage(text) === "bn" ? "bn" : contentLang || "en";
 
   const isThisActive = activeId === itemId;
+  const isPlayingOrPaused = isThisActive && (status === "playing" || status === "paused");
+  const isUnavailableForItem = isThisActive && (status === "unavailable" || status === "error");
+
+  // Stop playback only when this active component unmounts
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
+  useEffect(() => {
+    return () => {
+      if (activeIdRef.current === itemId) {
+        stop();
+      }
+    };
+  }, [itemId, stop]);
 
   if (!supported) {
     return (
-      <span className="muted" style={{ fontSize: "0.8rem" }}>
-        {isBn ? "অডিও আউটপুট এই ব্রাউজারে উপলব্ধ নয় (পাঠ্য সংস্করণ পড়ুন)" : "Audio playback unavailable in this browser (text provided)"}
-      </span>
+      <div className="tts-unavailable" role="status">
+        <VolumeIcon size={14} />
+        <span>
+          {isBn
+            ? "এই ব্রাউজারে অডিও পড়া (TTS) সমর্থিত নয় — সম্পূর্ণ লিখিত পাঠ পড়ুন।"
+            : "Read-aloud audio is unavailable in this browser — full text remains readable."}
+        </span>
+      </div>
     );
   }
 
+  const hasCompatibleVoice = resolvedContentLang === "bn" ? hasBanglaVoice : hasEnglishVoice;
+  const availableVoices = resolvedContentLang === "bn" ? banglaVoices : englishVoices;
+  const currentVoicePref = resolvedContentLang === "bn" ? state.prefs.voiceUriBn : state.prefs.voiceUriEn;
+
+  const defaultListenLabel = label || (isBn ? "শুনুন" : "Listen");
+
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-      {!isThisActive || status === "idle" ? (
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => play(text, itemId)}
-          aria-label={isBn ? "শুনুন" : "Listen aloud"}
-        >
-          <VolumeIcon size={15} />
-          <span>{isBn ? "শুনুন" : "Listen"}</span>
-        </button>
-      ) : (
-        <>
-          {status === "playing" ? (
-            <button type="button" className="btn btn--secondary btn--sm" onClick={pause}>
-              {isBn ? "বিরতি" : "Pause"}
-            </button>
-          ) : (
-            <button type="button" className="btn btn--primary btn--sm" onClick={resume}>
-              {isBn ? "চালান" : "Resume"}
-            </button>
-          )}
-          <button type="button" className="btn btn--ghost btn--sm" onClick={stop}>
-            {isBn ? "থামান" : "Stop"}
+    <div className="stack-sm" style={{ gap: 6 }}>
+      <div
+        className={`tts-bar ${compact ? "tts-bar--compact" : ""} ${isPlayingOrPaused ? "is-playing" : ""}`}
+        role="region"
+        aria-label={isBn ? "অডিও পাঠ নিয়ন্ত্রণ" : "Read aloud controls"}
+      >
+        {!isPlayingOrPaused ? (
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => play(text, itemId, resolvedContentLang)}
+            aria-label={`${defaultListenLabel} (${resolvedContentLang === "bn" ? "Bangla" : "English"})`}
+          >
+            <VolumeIcon size={15} />
+            <span>{defaultListenLabel}</span>
           </button>
-        </>
+        ) : (
+          <>
+            {status === "playing" ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={pause}
+                aria-label={isBn ? "পড়া সাময়িক থামান" : "Pause reading"}
+              >
+                {isBn ? "বিরতি" : "Pause"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={resume}
+                aria-label={isBn ? "পড়া আবার শুরু করুন" : "Resume reading"}
+              >
+                {isBn ? "চালান" : "Resume"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={stop}
+              aria-label={isBn ? "পড়া বন্ধ করুন" : "Stop reading"}
+            >
+              {isBn ? "থামান" : "Stop"}
+            </button>
+          </>
+        )}
+
+        <label className="tts-rate-label">
+          <span>{isBn ? "গতি:" : "Speed:"}</span>
+          <select
+            className="tts-select"
+            value={state.prefs.speechRate}
+            onChange={(e) => setPref("speechRate", Number(e.target.value))}
+            aria-label={isBn ? "কথার গতি" : "Speech rate"}
+          >
+            {SPEECH_RATES.map((rate) => (
+              <option key={rate} value={rate}>
+                {rate}x
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {showVoiceSelector && availableVoices.length > 0 && (
+          <label className="tts-rate-label">
+            <span>{isBn ? "ভয়েস:" : "Voice:"}</span>
+            <select
+              className="tts-select"
+              value={currentVoicePref}
+              onChange={(e) =>
+                setPref(resolvedContentLang === "bn" ? "voiceUriBn" : "voiceUriEn", e.target.value)
+              }
+              aria-label={isBn ? "ভয়েস নির্বাচন" : "Select voice"}
+            >
+              <option value="auto">{isBn ? "স্বয়ংক্রিয়" : "Auto"}</option>
+              {availableVoices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {isPlayingOrPaused && (
+          <span className="tts-status" role="status" aria-live="polite">
+            {status === "playing" ? (isBn ? "চলছে" : "Playing") : isBn ? "বিরতি" : "Paused"}
+            {sentenceCount > 1 ? ` · ${sentenceIndex}/${sentenceCount}` : ""}
+          </span>
+        )}
+      </div>
+
+      {isUnavailableForItem && statusMessage && (
+        <div className="tts-unavailable" role="status" aria-live="polite">
+          <span>{statusMessage}</span>
+        </div>
       )}
 
-      <label style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "0.8rem" }} className="muted">
-        <span>{isBn ? "গতি:" : "Rate:"}</span>
-        <select
-          className="select"
-          style={{ width: "auto", padding: "3px 8px", fontSize: "0.8rem" }}
-          value={state.prefs.speechRate}
-          onChange={(e) => setPref("speechRate", Number(e.target.value))}
-          aria-label={isBn ? "কথার গতি" : "Speech rate"}
-        >
-          <option value={0.85}>0.85x</option>
-          <option value={1}>1.0x</option>
-          <option value={1.15}>1.15x</option>
-        </select>
-      </label>
-
-      {isRegionalDialect && (
-        <span className="muted" style={{ fontSize: "0.76rem" }}>
-          {isBn
-            ? "আঞ্চলিক উচ্চারণ ব্রাউজারে সীমিত; প্রমিত বাংলায় পড়া হচ্ছে।"
-            : "Regional dialect voice unavailable in browser; falling back to Standard Bangla."}
-        </span>
-      )}
-      {!isRegionalDialect && isBn && !hasBanglaVoice && (
-        <span className="muted" style={{ fontSize: "0.76rem" }}>
-          বাংলা ভয়েস এই ডিভাইসে ইনস্টল নেই; ব্রাউজার ডিফল্ট ব্যবহার হচ্ছে।
-        </span>
+      {!isUnavailableForItem && !hasCompatibleVoice && !compact && (
+        <div className="tts-unavailable" role="status">
+          <span>
+            {resolvedContentLang === "bn"
+              ? isBn
+                ? "এই ডিভাইসে বাংলা (bn-BD) ভয়েস পাওয়া যায়নি; লিখিত পাঠ পড়ুন।"
+                : "No Bangla (bn-BD) voice detected on this device; text remains readable."
+              : isBn
+              ? "এই ডিভাইসে ইংরেজি ভয়েস পাওয়া যায়নি; লিখিত পাঠ পড়ুন।"
+              : "No English voice detected on this device; text remains readable."}
+          </span>
+        </div>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import React from "react";
 
-export type BandVariant = "default" | "white" | "surface" | "subtle" | "stardust" | "gold-soft" | "midnight";
+export type BandVariant = "default" | "cream" | "hero" | "white" | "surface" | "subtle" | "stardust" | "gold-soft" | "midnight";
 
 interface SectionProps {
   id?: string;

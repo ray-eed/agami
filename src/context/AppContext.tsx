@@ -4,6 +4,7 @@ import { AskMode } from "../data/askEngine";
 import { Lang } from "../data/i18n";
 
 export type DialectOption = "standard-bn" | "en" | "dhakaiya" | "sylheti" | "chittagonian";
+export type SpeechLangPref = "auto" | "bn" | "en";
 
 export interface UserPreferences {
   lang: Lang;
@@ -18,6 +19,9 @@ export interface UserPreferences {
   reducedMotion: boolean;
   captionsEnabled: boolean;
   dialect: DialectOption;
+  speechLangPref: SpeechLangPref;
+  voiceUriBn: string;
+  voiceUriEn: string;
   speechRate: number;
 }
 
@@ -76,6 +80,9 @@ export const DEFAULT_PREFS: UserPreferences = {
   reducedMotion: false,
   captionsEnabled: true,
   dialect: "standard-bn",
+  speechLangPref: "auto",
+  voiceUriBn: "auto",
+  voiceUriEn: "auto",
   speechRate: 1,
 };
 
@@ -118,6 +125,16 @@ function loadInitialState(): PersistedState {
         ...(parsed.prefs || {}),
         theme: parsed.prefs?.theme === "dark" ? "dark" : "light",
         lang: parsed.prefs?.lang === "en" ? "en" : "bn",
+        speechLangPref:
+          parsed.prefs?.speechLangPref === "bn" || parsed.prefs?.speechLangPref === "en"
+            ? parsed.prefs.speechLangPref
+            : "auto",
+        voiceUriBn: typeof parsed.prefs?.voiceUriBn === "string" ? parsed.prefs.voiceUriBn : "auto",
+        voiceUriEn: typeof parsed.prefs?.voiceUriEn === "string" ? parsed.prefs.voiceUriEn : "auto",
+        speechRate:
+          typeof parsed.prefs?.speechRate === "number" && parsed.prefs.speechRate >= 0.7 && parsed.prefs.speechRate <= 1.35
+            ? parsed.prefs.speechRate
+            : 1,
       },
       profile: {
         ...DEFAULT_PROFILE,

@@ -1,10 +1,14 @@
 import React from "react";
-import { DialectOption, useApp } from "../context/AppContext";
+import { SpeechLangPref, useApp } from "../context/AppContext";
+import { useVoiceContext } from "../context/VoiceContext";
 import { DOMAINS } from "../data/domains";
 import { UI_COPY } from "../data/i18n";
 import { Section } from "../components/layout/Section";
 import { ReadingAccessibilityPanel } from "../components/accessibility/ReadingAccessibilityPanel";
 import { AvatarBadge, DEMO_AVATARS } from "../components/account/AvatarPicker";
+import { VolumeIcon } from "../components/icons/DomainIcons";
+
+const SPEECH_RATES = [0.75, 0.85, 1, 1.15, 1.25];
 
 export const ProfilePage: React.FC = () => {
   const {
@@ -18,10 +22,26 @@ export const ProfilePage: React.FC = () => {
     setLearningGoal,
   } = useApp();
 
+  const {
+    supported: ttsSupported,
+    banglaVoices,
+    englishVoices,
+    otherVoices,
+    hasBanglaVoice,
+    hasEnglishVoice,
+    status: ttsStatus,
+    activeId: ttsActiveId,
+    statusMessage: ttsStatusMessage,
+    previewVoice,
+    stop: stopTts,
+  } = useVoiceContext();
+
   const { prefs, focusDomains, learningGoal, userMode, profile } = state;
   const lang = prefs.lang;
   const isBn = lang === "bn";
   const t = UI_COPY[lang].profile;
+
+  const isAutoVoice = prefs.voiceUriBn === "auto" && prefs.voiceUriEn === "auto";
 
   return (
     <>
@@ -38,11 +58,11 @@ export const ProfilePage: React.FC = () => {
 
       <Section compact ariaLabel="Profile and preferences">
         <div className="grid-2" style={{ alignItems: "start", gap: 24 }}>
-          {/* Column 1: Demo Sign-In & Local Profile Editor */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {/* Column 1: Demo Sign-In, Profile & Learning Goals */}
+          <div className="stack-lg">
             <div className="card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div className="cluster--between" style={{ marginBottom: 14 }}>
+                <div className="cluster" style={{ gap: 12 }}>
                   <AvatarBadge avatarId={profile.avatarId} size={44} />
                   <div>
                     <h2 style={{ fontSize: "1.3rem", marginBottom: 2 }}>
@@ -81,12 +101,10 @@ export const ProfilePage: React.FC = () => {
                   : "Prototype notice: This demo profile is stored only in your browser's localStorage. No passwords are collected or sent externally."}
               </p>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
+              <div className="stack-sm" style={{ gap: 12, marginTop: 12 }}>
                 <div>
-                  <span style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, marginBottom: 6 }}>
-                    {isBn ? "অ্যাভাটার নির্বাচন করুন" : "Choose demo avatar"}
-                  </span>
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  <span className="field-label">{isBn ? "অ্যাভাটার নির্বাচন করুন" : "Choose demo avatar"}</span>
+                  <div className="cluster">
                     {DEMO_AVATARS.map((av) => (
                       <button
                         key={av.id}
@@ -112,9 +130,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 <label>
-                  <span style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, marginBottom: 5 }}>
-                    {isBn ? "প্রদর্শিত নাম" : "Display name"}
-                  </span>
+                  <span className="field-label">{isBn ? "প্রদর্শিত নাম" : "Display name"}</span>
                   <input
                     className="input"
                     value={profile.displayName}
@@ -124,9 +140,7 @@ export const ProfilePage: React.FC = () => {
 
                 <div className="grid-2" style={{ gap: 10 }}>
                   <label>
-                    <span style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, marginBottom: 5 }}>
-                      {isBn ? "বয়সসীমা (ঐচ্ছিক)" : "Age range (optional)"}
-                    </span>
+                    <span className="field-label">{isBn ? "বয়সসীমা (ঐচ্ছিক)" : "Age range (optional)"}</span>
                     <select
                       className="select"
                       value={profile.ageRange}
@@ -141,9 +155,7 @@ export const ProfilePage: React.FC = () => {
                   </label>
 
                   <label>
-                    <span style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, marginBottom: 5 }}>
-                      {isBn ? "শিক্ষা / বর্তমান ধাপ" : "Education / stage"}
-                    </span>
+                    <span className="field-label">{isBn ? "শিক্ষা / বর্তমান ধাপ" : "Education / stage"}</span>
                     <select
                       className="select"
                       value={profile.educationStage}
@@ -158,7 +170,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 <label>
-                  <span style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, marginBottom: 5 }}>
+                  <span className="field-label">
                     {isBn ? "SSC/HSC বিভাগ (প্রযোজ্য হলে)" : "SSC/HSC group (where relevant)"}
                   </span>
                   <select
@@ -173,7 +185,7 @@ export const ProfilePage: React.FC = () => {
                   </select>
                 </label>
 
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <div className="cluster">
                   {userMode === "guest" && (
                     <button type="button" className="btn btn--primary btn--sm" onClick={() => signInDemo()}>
                       {isBn ? "প্রোফাইল সক্রিয় করুন" : "Activate demo profile"}
@@ -193,7 +205,7 @@ export const ProfilePage: React.FC = () => {
                 {t.goalsDesc}
               </p>
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+              <div className="cluster" style={{ gap: 8, marginBottom: 16 }}>
                 {DOMAINS.map((dom) => {
                   const selected = focusDomains.includes(dom.id);
                   return (
@@ -210,7 +222,7 @@ export const ProfilePage: React.FC = () => {
                 })}
               </div>
 
-              <label htmlFor="personal-learning-goal" style={{ display: "block", fontWeight: 600, fontSize: "0.88rem", marginBottom: 6 }}>
+              <label htmlFor="personal-learning-goal" className="field-label">
                 {isBn ? "আপনার ব্যক্তিগত শেখার লক্ষ্য" : "Personal learning goal"}
               </label>
               <input
@@ -228,96 +240,251 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Layout, Language & Dialect, and Reading & Accessibility */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {/* Column 2: Organised Preferences (Language, Voice & Reading, Appearance, Layout, Accessibility) */}
+          <div className="stack-lg">
+            {/* Group 1: Language */}
             <div className="card">
-              <h2 style={{ fontSize: "1.35rem", marginBottom: 8 }}>
-                {isBn ? "ভাষা, ভয়েস ও লেআউট" : "Language, Dialect & Layout"}
+              <h2 style={{ fontSize: "1.25rem", marginBottom: 10 }}>
+                {isBn ? "১. ভাষা (Language)" : "1. Language"}
               </h2>
-
-              <div className="settings-group">
-                {/* Language */}
-                <div className="settings-row">
-                  <div>
-                    <strong>{t.languageTitle}</strong>
-                    <div className="muted" style={{ fontSize: "0.84rem" }}>
-                      {t.languageDesc}
-                    </div>
-                  </div>
-                  <div className="pill-toggle-group">
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.lang === "bn" ? "is-active" : ""}`}
-                      aria-pressed={prefs.lang === "bn"}
-                      onClick={() => setPref("lang", "bn")}
-                    >
-                      বাংলা (ডিফল্ট)
-                    </button>
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.lang === "en" ? "is-active" : ""}`}
-                      aria-pressed={prefs.lang === "en"}
-                      onClick={() => setPref("lang", "en")}
-                    >
-                      English
-                    </button>
+              <div className="settings-row" style={{ paddingBlock: 10 }}>
+                <div>
+                  <strong>{t.languageTitle}</strong>
+                  <div className="muted" style={{ fontSize: "0.84rem" }}>
+                    {t.languageDesc}
                   </div>
                 </div>
+                <div className="pill-toggle-group">
+                  <button
+                    type="button"
+                    className={`pill-toggle ${prefs.lang === "bn" ? "is-active" : ""}`}
+                    aria-pressed={prefs.lang === "bn"}
+                    onClick={() => setPref("lang", "bn")}
+                  >
+                    বাংলা (ডিফল্ট)
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-toggle ${prefs.lang === "en" ? "is-active" : ""}`}
+                    aria-pressed={prefs.lang === "en"}
+                    onClick={() => setPref("lang", "en")}
+                  >
+                    English
+                  </button>
+                </div>
+              </div>
+            </div>
 
-                {/* Dialect preference */}
+            {/* Group 2: Voice & Reading */}
+            <div className="card">
+              <div className="cluster--between" style={{ marginBottom: 8 }}>
+                <h2 style={{ fontSize: "1.25rem", margin: 0 }}>
+                  {isBn ? "২. ভয়েস ও পড়ে শোনানো (Voice & Reading)" : "2. Voice & Reading"}
+                </h2>
+                {!isAutoVoice && (
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => {
+                      setPref("voiceUriBn", "auto");
+                      setPref("voiceUriEn", "auto");
+                    }}
+                  >
+                    {isBn ? "স্বয়ংক্রিয় মোডে ফিরুন" : "Reset to Auto"}
+                  </button>
+                )}
+              </div>
+              <p className="muted" style={{ fontSize: "0.84rem", marginBottom: 10 }}>
+                {isBn
+                  ? "ব্রাউজারে ইনস্টল থাকা প্রকৃত ভয়েস অনুযায়ী বাংলা (bn-BD) ও ইংরেজি পাঠ পড়া হয়। কোনো ভয়েস না থাকলে ভুল ভাষায় পড়া হয় না।"
+                  : "Uses real voices installed in your browser/device, matched strictly to the content language. Bangla text is never read using an English voice."}
+              </p>
+
+              <div className="settings-group">
+                {/* Speech language preference */}
                 <div className="settings-row">
-                  <div style={{ maxWidth: "36ch" }}>
-                    <strong>{isBn ? "ভয়েস ও ডায়ালেক্ট পছন্দ" : "Voice & dialect preference"}</strong>
+                  <div>
+                    <strong>{isBn ? "কথার ভাষা পছন্দ" : "Speech language preference"}</strong>
                     <div className="muted" style={{ fontSize: "0.82rem" }}>
                       {isBn
-                        ? "আঞ্চলিক উচ্চারণ ব্রাউজারে সীমিত/পরীক্ষামূলক; উপলব্ধ না হলে প্রমিত বাংলা ব্যবহৃত হয়।"
-                        : "Regional dialect speech is experimental; falls back to Standard Bangla or text when unavailable."}
+                        ? "স্বয়ংক্রিয় থাকলে পাঠের মূল ভাষা অনুযায়ী ভয়েস বাছাই হয়।"
+                        : "Automatic matches each lesson or response to its actual language."}
                     </div>
                   </div>
                   <select
                     className="select"
-                    style={{ width: "auto", minWidth: 190 }}
-                    value={prefs.dialect}
-                    onChange={(e) => setPref("dialect", e.target.value as DialectOption)}
-                    aria-label={isBn ? "ডায়ালেক্ট পছন্দ" : "Dialect preference"}
+                    style={{ width: "auto", minWidth: 195 }}
+                    value={prefs.speechLangPref}
+                    onChange={(e) => setPref("speechLangPref", e.target.value as SpeechLangPref)}
+                    aria-label={isBn ? "কথার ভাষা পছন্দ" : "Speech language preference"}
                   >
-                    <option value="standard-bn">{isBn ? "প্রমিত বাংলা (বাংলাদেশ)" : "Standard Bangla (Bangladesh)"}</option>
+                    <option value="auto">{isBn ? "স্বয়ংক্রিয় (পাঠ অনুযায়ী)" : "Automatic (match content)"}</option>
+                    <option value="bn">{isBn ? "প্রমিত বাংলা (bn-BD)" : "Standard Bangla (bn-BD)"}</option>
                     <option value="en">English</option>
-                    <option value="dhakaiya">{isBn ? "ঢাকাইয়া (পরীক্ষামূলক)" : "Dhakaiya (Experimental)"}</option>
-                    <option value="sylheti">{isBn ? "সিলেটি (পরীক্ষামূলক)" : "Sylheti (Experimental)"}</option>
-                    <option value="chittagonian">{isBn ? "চট্টগ্রামী (পরীক্ষামূলক)" : "Chittagonian (Experimental)"}</option>
                   </select>
                 </div>
 
-                {/* Sidebar position */}
+                {/* Speech rate */}
                 <div className="settings-row">
                   <div>
-                    <strong>{isBn ? "নেভিগেশন অবস্থান (Sidebar)" : "Navigation position"}</strong>
-                    <div className="muted" style={{ fontSize: "0.84rem" }}>
-                      {isBn ? "ডেস্কটপে সাইডবার বামে বা ডানে রাখুন।" : "Position the desktop sidebar on the left or right."}
+                    <strong>{isBn ? "পড়ার গতি (Speech rate)" : "Speech rate"}</strong>
+                    <div className="muted" style={{ fontSize: "0.82rem" }}>
+                      {isBn ? "০.৭৫x (ধীর) থেকে ১.২৫x (দ্রুত)" : "Comfortable range from 0.75x to 1.25x"}
                     </div>
                   </div>
                   <div className="pill-toggle-group">
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.sidebarPosition === "left" ? "is-active" : ""}`}
-                      aria-pressed={prefs.sidebarPosition === "left"}
-                      onClick={() => setPref("sidebarPosition", "left")}
-                    >
-                      {isBn ? "বামে (Left)" : "Left"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.sidebarPosition === "right" ? "is-active" : ""}`}
-                      aria-pressed={prefs.sidebarPosition === "right"}
-                      onClick={() => setPref("sidebarPosition", "right")}
-                    >
-                      {isBn ? "ডানে (Right)" : "Right"}
-                    </button>
+                    {SPEECH_RATES.map((rate) => (
+                      <button
+                        key={rate}
+                        type="button"
+                        className={`pill-toggle ${prefs.speechRate === rate ? "is-active" : ""}`}
+                        aria-pressed={prefs.speechRate === rate}
+                        onClick={() => setPref("speechRate", rate)}
+                        style={{ padding: "5px 10px", fontSize: "0.82rem" }}
+                      >
+                        {rate}x
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Appearance */}
+                {/* Available Bangla Voice */}
+                <div className="settings-row">
+                  <div>
+                    <strong>{isBn ? "বাংলা ভয়েস (bn-BD / bn)" : "Bangla voice (bn-BD / bn)"}</strong>
+                    <div className="muted" style={{ fontSize: "0.82rem" }}>
+                      {!ttsSupported
+                        ? isBn
+                          ? "ব্রাউজারে টেক্সট-টু-স্পিচ সমর্থিত নয়।"
+                          : "Speech synthesis unsupported in this browser."
+                        : hasBanglaVoice
+                        ? isBn
+                          ? `${banglaVoices.length}টি বাংলা ভয়েস পাওয়া গেছে।`
+                          : `${banglaVoices.length} compatible Bangla voice(s) found.`
+                        : isBn
+                        ? "এই ব্রাউজার/ডিভাইসে কোনো বাংলা ভয়েস ইনস্টল নেই।"
+                        : "No compatible Bangla voice is installed on this browser/device."}
+                    </div>
+                  </div>
+                  {hasBanglaVoice ? (
+                    <select
+                      className="select"
+                      style={{ width: "auto", maxWidth: 230 }}
+                      value={prefs.voiceUriBn}
+                      onChange={(e) => setPref("voiceUriBn", e.target.value)}
+                      aria-label={isBn ? "বাংলা ভয়েস নির্বাচন" : "Select Bangla voice"}
+                    >
+                      <option value="auto">{isBn ? "স্বয়ংক্রিয় নির্বাচন (প্রস্তাবিত)" : "Automatic (Recommended)"}</option>
+                      {banglaVoices.map((v) => (
+                        <option key={v.voiceURI} value={v.voiceURI}>
+                          {v.name} ({v.lang})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="badge">{isBn ? "উপলব্ধ নয়" : "Unavailable"}</span>
+                  )}
+                </div>
+
+                {/* Available English Voice */}
+                <div className="settings-row">
+                  <div>
+                    <strong>{isBn ? "ইংরেজি ভয়েস (English)" : "English voice"}</strong>
+                    <div className="muted" style={{ fontSize: "0.82rem" }}>
+                      {!ttsSupported
+                        ? isBn
+                          ? "ব্রাউজারে টেক্সট-টু-স্পিচ সমর্থিত নয়।"
+                          : "Speech synthesis unsupported in this browser."
+                        : hasEnglishVoice
+                        ? isBn
+                          ? `${englishVoices.length}টি ইংরেজি ভয়েস পাওয়া গেছে।`
+                          : `${englishVoices.length} English voice(s) available.`
+                        : isBn
+                        ? "এই ব্রাউজারে কোনো ইংরেজি ভয়েস পাওয়া যায়নি।"
+                        : "No English voice detected in this browser."}
+                    </div>
+                  </div>
+                  {hasEnglishVoice ? (
+                    <select
+                      className="select"
+                      style={{ width: "auto", maxWidth: 230 }}
+                      value={prefs.voiceUriEn}
+                      onChange={(e) => setPref("voiceUriEn", e.target.value)}
+                      aria-label={isBn ? "ইংরেজি ভয়েস নির্বাচন" : "Select English voice"}
+                    >
+                      <option value="auto">{isBn ? "স্বয়ংক্রিয় নির্বাচন (প্রস্তাবিত)" : "Automatic (Recommended)"}</option>
+                      {englishVoices.map((v) => (
+                        <option key={v.voiceURI} value={v.voiceURI}>
+                          {v.name} ({v.lang})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="badge">{isBn ? "উপলব্ধ নয়" : "Unavailable"}</span>
+                  )}
+                </div>
+
+                {/* Voice preview / test */}
+                <div className="settings-row">
+                  <div>
+                    <strong>{isBn ? "ভয়েস পরীক্ষা করুন (Test Voice)" : "Test voice"}</strong>
+                    <div className="muted" style={{ fontSize: "0.82rem" }}>
+                      {isBn
+                        ? "বর্তমান গতি ও নির্বাচিত ভয়েসে ছোট নমুনা শুনুন।"
+                        : "Hear a short sample using your selected voice and speed."}
+                    </div>
+                  </div>
+                  <div className="cluster">
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      disabled={!ttsSupported}
+                      onClick={() => previewVoice("bn")}
+                    >
+                      <VolumeIcon size={15} />
+                      <span>{isBn ? "বাংলা পরীক্ষা" : "Test Bangla"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      disabled={!ttsSupported}
+                      onClick={() => previewVoice("en")}
+                    >
+                      <VolumeIcon size={15} />
+                      <span>{isBn ? "ইংরেজি পরীক্ষা" : "Test English"}</span>
+                    </button>
+                    {(ttsStatus === "playing" || ttsStatus === "paused") && (
+                      <button type="button" className="btn btn--ghost btn--sm" onClick={stopTts}>
+                        {isBn ? "থামান" : "Stop"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {(ttsActiveId === "voice-preview-bn" || ttsActiveId === "voice-preview-en") &&
+                ttsStatusMessage && (
+                  <div className="tts-unavailable" role="status" style={{ marginTop: 10 }}>
+                    <span>{ttsStatusMessage}</span>
+                  </div>
+                )}
+
+              {otherVoices.length > 0 && (
+                <p className="muted" style={{ fontSize: "0.78rem", marginTop: 10, marginBottom: 0 }}>
+                  {isBn
+                    ? `এই ব্রাউজারে আরও ${otherVoices.length}টি অন্যান্য ভাষার ভয়েস ইনস্টল রয়েছে।`
+                    : `${otherVoices.length} additional non-Bangla/English OS voice(s) detected on this browser.`}
+                </p>
+              )}
+            </div>
+
+            {/* Group 3 & 4: Appearance & Layout */}
+            <div className="card">
+              <h2 style={{ fontSize: "1.25rem", marginBottom: 8 }}>
+                {isBn ? "৩. দৃশ্যমান থিম ও ৪. লেআউট" : "3. Appearance & 4. Layout"}
+              </h2>
+
+              <div className="settings-group">
                 <div className="settings-row">
                   <div>
                     <strong>{t.appearanceTitle}</strong>
@@ -345,28 +512,83 @@ export const ProfilePage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Captions */}
                 <div className="settings-row">
                   <div>
-                    <strong>{t.captionsTitle}</strong>
+                    <strong>{isBn ? "সাইডবার অবস্থান" : "Sidebar position"}</strong>
                     <div className="muted" style={{ fontSize: "0.84rem" }}>
-                      {t.captionsDesc}
+                      {isBn ? "ডেস্কটপে সাইডবার বামে বা ডানে রাখুন।" : "Position the desktop sidebar on the left or right."}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className={`pill-toggle ${prefs.captionsEnabled ? "is-active" : ""}`}
-                    aria-pressed={prefs.captionsEnabled}
-                    onClick={() => setPref("captionsEnabled", !prefs.captionsEnabled)}
-                  >
-                    {prefs.captionsEnabled ? (isBn ? "চালু" : "On") : isBn ? "বন্ধ" : "Off"}
-                  </button>
+                  <div className="pill-toggle-group">
+                    <button
+                      type="button"
+                      className={`pill-toggle ${prefs.sidebarPosition === "left" ? "is-active" : ""}`}
+                      aria-pressed={prefs.sidebarPosition === "left"}
+                      onClick={() => setPref("sidebarPosition", "left")}
+                    >
+                      {isBn ? "বামে (Left)" : "Left"}
+                    </button>
+                    <button
+                      type="button"
+                      className={`pill-toggle ${prefs.sidebarPosition === "right" ? "is-active" : ""}`}
+                      aria-pressed={prefs.sidebarPosition === "right"}
+                      onClick={() => setPref("sidebarPosition", "right")}
+                    >
+                      {isBn ? "ডানে (Right)" : "Right"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="settings-row">
+                  <div>
+                    <strong>{isBn ? "সাইডবার প্রসারণ" : "Sidebar width"}</strong>
+                    <div className="muted" style={{ fontSize: "0.84rem" }}>
+                      {isBn ? "ডেস্কটপ মেনু পূর্ণ বা সংকুচিত রাখুন।" : "Keep the desktop sidebar expanded or collapsed."}
+                    </div>
+                  </div>
+                  <div className="pill-toggle-group">
+                    <button
+                      type="button"
+                      className={`pill-toggle ${!prefs.sidebarCollapsed ? "is-active" : ""}`}
+                      aria-pressed={!prefs.sidebarCollapsed}
+                      onClick={() => setPref("sidebarCollapsed", false)}
+                    >
+                      {isBn ? "প্রসারিত" : "Expanded"}
+                    </button>
+                    <button
+                      type="button"
+                      className={`pill-toggle ${prefs.sidebarCollapsed ? "is-active" : ""}`}
+                      aria-pressed={prefs.sidebarCollapsed}
+                      onClick={() => setPref("sidebarCollapsed", true)}
+                    >
+                      {isBn ? "সংকুচিত" : "Collapsed"}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Full Reading & Accessibility Panel */}
+            {/* Group 5: Accessibility */}
             <div className="card">
+              <h2 style={{ fontSize: "1.25rem", marginBottom: 8 }}>
+                {isBn ? "৫. অ্যাক্সেসিবিলিটি ও পড়ার সুবিধা" : "5. Accessibility"}
+              </h2>
+              <div className="settings-row" style={{ paddingTop: 6, marginBottom: 10 }}>
+                <div>
+                  <strong>{t.captionsTitle}</strong>
+                  <div className="muted" style={{ fontSize: "0.84rem" }}>
+                    {t.captionsDesc}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={`pill-toggle ${prefs.captionsEnabled ? "is-active" : ""}`}
+                  aria-pressed={prefs.captionsEnabled}
+                  onClick={() => setPref("captionsEnabled", !prefs.captionsEnabled)}
+                >
+                  {prefs.captionsEnabled ? (isBn ? "চালু" : "On") : isBn ? "বন্ধ" : "Off"}
+                </button>
+              </div>
               <ReadingAccessibilityPanel />
             </div>
           </div>

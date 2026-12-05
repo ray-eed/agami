@@ -21,10 +21,10 @@ export const UI_COPY = {
     },
     home: {
       eyebrow: "Agami · আগামী · Skills for Life",
-      heroHeadline: "Life doesn't come with a manual. Let's learn what it takes.",
+      heroHeadline: "Learn the skills life asks of you.",
       heroSub:
-        "An inclusive, practical learning space for every age — combining structured everyday lessons, hands-on practice, and a thoughtful AI companion.",
-      searchPlaceholder: "What would you like to learn today?",
+        "An inclusive, practical life-learning platform for every age — combining structured 8-part lessons, hands-on practice, and calm prototype guidance.",
+      searchPlaceholder: "Search a life skill, topic, or question...",
       searchBtn: "Search",
       exploreCta: "Explore learning",
       askCta: "Ask Agami",
@@ -40,7 +40,7 @@ export const UI_COPY = {
       flagshipLead:
         "Structured, realistic learning journeys built for classrooms, workplaces, households, and everyday life.",
       cycleEyebrow: "How Agami Works",
-      cycleTitle: "Discover → Learn → Question → Practise → Grow",
+      cycleTitle: "Discover → Learn → Question → Practise → Reflect & Grow",
       cycleLead:
         "Enter at any step — through search, a domain, a flagship journey, or a direct question to Agami.",
       cycleSteps: [
@@ -61,7 +61,7 @@ export const UI_COPY = {
           desc: "Try structured exercises, speech drafts, and understanding checks.",
         },
         {
-          title: "Grow",
+          title: "Reflect & Grow",
           desc: "Track completed skills, revisit saved topics, and build steady confidence.",
         },
       ],
@@ -178,7 +178,7 @@ export const UI_COPY = {
       languageTitle: "Language",
       languageDesc: "Updates interface labels and supported lesson content between English and বাংলা.",
       appearanceTitle: "Appearance",
-      appearanceDesc: "Light botanical appearance is the default. Choose Dark only if you prefer it.",
+      appearanceDesc: "Light Celestial Radiance is the default. Choose Dark only if you prefer it.",
       textSizeTitle: "Text size",
       textSizeDesc: "Adjust comfortable reading scale across all pages.",
       contrastTitle: "High contrast",
@@ -220,12 +220,12 @@ export const UI_COPY = {
     },
     home: {
       eyebrow: "আগামী · Agami · জীবনের জন্য দক্ষতা",
-      heroHeadline: "জীবনের কোনো নির্দিষ্ট ম্যানুয়াল নেই। আসুন প্রয়োজনীয় দক্ষতাগুলো শিখি।",
+      heroHeadline: "জীবন যে দক্ষতা চায়, তা শিখুন সহজভাবে।",
       heroSub:
-        "সব বয়সের মানুষের জন্য অন্তর্ভুক্তিমূলক ও ব্যবহারিক শেখার প্ল্যাটফর্ম — সুসংগঠিত পাঠ, অনুশীলন এবং সহায়ক এআই সহচরের সমন্বয়ে।",
-      searchPlaceholder: "আজ আপনি কী শিখতে চান?",
+        "সব বয়সের মানুষের জন্য অন্তর্ভুক্তিমূলক ও ব্যবহারিক শেখার প্ল্যাটফর্ম — সুসংগঠিত পাঠ, হাতে-কলমে অনুশীলন এবং সহায়ক এআই প্রোটোটাইপের সমন্বয়ে।",
+      searchPlaceholder: "দক্ষতা, বিষয় বা প্রশ্ন লিখে খুঁজুন...",
       searchBtn: "খুঁজুন",
-      exploreCta: "শেখা শুরু করুন",
+      exploreCta: "শেখা অন্বেষণ করুন",
       askCta: "আগামীকে জিজ্ঞাসা",
       quickPromptsLabel: "জনপ্রিয় বিষয়:",
       quickPrompts: ["পাবলিক স্পিকিং", "প্রাথমিক চিকিৎসা", "মানসিক সুস্থতা", "ক্যারিয়ার অন্বেষণ"],
@@ -239,7 +239,7 @@ export const UI_COPY = {
       flagshipLead:
         "শ্রেণিকক্ষ, কর্মক্ষেত্র ও দৈনন্দিন জীবনের বাস্তব পরিস্থিতির উপযোগী করে তৈরি পাঠ।",
       cycleEyebrow: "আগামী যেভাবে কাজ করে",
-      cycleTitle: "খুঁজুন → শিখুন → প্রশ্ন করুন → অনুশীলন করুন → এগিয়ে যান",
+      cycleTitle: "খুঁজুন → শিখুন → প্রশ্ন করুন → অনুশীলন করুন → প্রতিফলন ও উন্নতি",
       cycleLead:
         "যেকোনো ধাপ থেকেই শুরু করুন — অনুসন্ধান, বিভাগ বা সরাসরি আগামীকে প্রশ্ন করার মাধ্যমে।",
       cycleSteps: [
@@ -247,7 +247,7 @@ export const UI_COPY = {
         { title: "শিখুন", desc: "বাস্তব উদাহরণ ও প্রচলিত ভুল ধারণাসহ ৮ ধাপের স্পষ্ট পাঠ পড়ুন।" },
         { title: "প্রশ্ন করুন", desc: "কোনো বিষয় সহজভাবে বা ভিন্নভাবে বুঝতে আগামীকে জিজ্ঞাসা করুন।" },
         { title: "অনুশীলন করুন", desc: "বক্তব্যের খসড়া, ধাপে ধাপে অনুশীলন ও কুইজে অংশ নিন।" },
-        { title: "এগিয়ে যান", desc: "শেখার অগ্রগতি দেখুন, সংরক্ষিত পাঠ পড়ুন ও আত্মবিশ্বাস বাড়ান।" },
+        { title: "প্রতিফলন ও উন্নতি", desc: "শেখার অগ্রগতি দেখুন, সংরক্ষিত পাঠ পড়ুন ও আত্মবিশ্বাস বাড়ান।" },
       ],
       inclusiveEyebrow: "সবার জন্য সহজবোধ্য",
       inclusiveTitle: "প্রতিটি বয়স ও ডিজিটাল দক্ষতার মানুষের উপযোগী",

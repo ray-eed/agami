@@ -371,3 +371,43 @@ export function reviewSpeechDraft(text: string, lang: "bn" | "en"): DraftReviewR
     revisions,
   };
 }
+
+/**
+ * Clean adapter boundary separating text-based prototype draft review
+ * from any future authorized audio pronunciation/delivery assessment service.
+ */
+export interface SpeechAssessmentRequest {
+  transcript: string;
+  lang: "bn" | "en";
+  hasAudioBlob?: false;
+}
+
+export interface SpeechAssessmentResult {
+  kind: "text-prototype" | "audio-verified";
+  pronunciationSupported: boolean;
+  draftReview: DraftReviewResult;
+  scopeNote: string;
+}
+
+export interface SpeechAssessmentAdapter {
+  readonly id: string;
+  readonly supportsAudioPronunciation: boolean;
+  assess(request: SpeechAssessmentRequest): Promise<SpeechAssessmentResult>;
+}
+
+export const localTextDraftAssessmentAdapter: SpeechAssessmentAdapter = {
+  id: "local-text-prototype",
+  supportsAudioPronunciation: false,
+  async assess(request: SpeechAssessmentRequest): Promise<SpeechAssessmentResult> {
+    const draftReview = reviewSpeechDraft(request.transcript, request.lang);
+    return {
+      kind: "text-prototype",
+      pronunciationSupported: false,
+      draftReview,
+      scopeNote:
+        request.lang === "bn"
+          ? "এটি লিখিত বা ট্রান্সক্রাইব করা খসড়ার উপর ভিত্তি করে স্থানীয় প্রোটোটাইপ পর্যালোচনা — কণ্ঠস্বরের উচ্চারণ, স্বরভঙ্গি বা অডিও বিশ্লেষণ নয়।"
+          : "Local text-based prototype feedback on your written or transcribed draft — does not analyse raw audio, pronunciation, or vocal delivery.",
+    };
+  },
+};

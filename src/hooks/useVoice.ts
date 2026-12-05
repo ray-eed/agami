@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DialectOption } from "../context/AppContext";
+import { useVoiceContext } from "../context/VoiceContext";
 
 export type VoiceInputState = "idle" | "listening" | "processing" | "unsupported" | "permission-denied" | "error";
-export type VoiceOutputState = "idle" | "playing" | "paused" | "unsupported";
+export type VoiceOutputState = "idle" | "playing" | "paused" | "unsupported" | "unavailable" | "error";
 
 interface SpeechRecognitionAlternative {
   transcript: string;
@@ -37,13 +37,16 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
 export function useVoiceInput(lang: "bn" | "en", onTranscript: (text: string) => void) {
   const supported = Boolean(getSpeechRecognitionCtor());
   const [status, setStatus] = useState<VoiceInputState>(supported ? "idle" : "unsupported");
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
+  const onTranscriptRef = useRef(onTranscript);
+  onTranscriptRef.current = onTranscript;
 
   const stop = useCallback(() => {
     try {
       recRef.current?.stop();
     } catch {
-      // ignore
+      // ignore stop errors when recognition already ended
     }
     setStatus(supported ? "idle" : "unsupported");
   }, [supported]);
@@ -55,6 +58,7 @@ export function useVoiceInput(lang: "bn" | "en", onTranscript: (text: string) =>
       return;
     }
     try {
+      setErrorCode(null);
       const rec = new Ctor();
       rec.lang = lang === "bn" ? "bn-BD" : "en-US";
       rec.interimResults = false;
@@ -65,10 +69,13 @@ export function useVoiceInput(lang: "bn" | "en", onTranscript: (text: string) =>
       rec.onresult = (event) => {
         setStatus("processing");
         const transcript = event.results?.[0]?.[0]?.transcript || "";
-        if (transcript) onTranscript(transcript);
+        if (transcript) {
+          onTranscriptRef.current(transcript);
+        }
         setStatus("idle");
       };
       rec.onerror = (event) => {
+        setErrorCode(event.error || null);
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           setStatus("permission-denied");
         } else {
@@ -82,7 +89,7 @@ export function useVoiceInput(lang: "bn" | "en", onTranscript: (text: string) =>
     } catch {
       setStatus("error");
     }
-  }, [lang, onTranscript]);
+  }, [lang]);
 
   useEffect(() => {
     return () => {
@@ -94,92 +101,9 @@ export function useVoiceInput(lang: "bn" | "en", onTranscript: (text: string) =>
     };
   }, []);
 
-  return { supported, status, start, stop };
+  return { supported, status, errorCode, start, stop };
 }
 
-export function useVoiceOutput(dialect: DialectOption, rate: number) {
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
-  const [status, setStatus] = useState<VoiceOutputState>(supported ? "idle" : "unsupported");
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!supported) return;
-    const load = () => {
-      setVoices(window.speechSynthesis.getVoices());
-    };
-    load();
-    window.speechSynthesis.addEventListener?.("voiceschanged", load);
-    return () => {
-      window.speechSynthesis.removeEventListener?.("voiceschanged", load);
-      window.speechSynthesis.cancel();
-    };
-  }, [supported]);
-
-  const hasBanglaVoice = voices.some((v) => v.lang.toLowerCase().startsWith("bn"));
-  const isRegionalDialect = dialect === "dhakaiya" || dialect === "sylheti" || dialect === "chittagonian";
-
-  const stop = useCallback(() => {
-    if (!supported) return;
-    window.speechSynthesis.cancel();
-    setStatus("idle");
-    setActiveId(null);
-  }, [supported]);
-
-  const pause = useCallback(() => {
-    if (!supported) return;
-    window.speechSynthesis.pause();
-    setStatus("paused");
-  }, [supported]);
-
-  const resume = useCallback(() => {
-    if (!supported) return;
-    window.speechSynthesis.resume();
-    setStatus("playing");
-  }, [supported]);
-
-  const play = useCallback(
-    (text: string, id = "default") => {
-      if (!supported) {
-        setStatus("unsupported");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const targetLang = dialect === "en" ? "en" : "bn";
-      const match =
-        voices.find((v) => v.lang.toLowerCase().startsWith(targetLang)) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith("en"));
-      if (match) utterance.voice = match;
-      utterance.lang = targetLang === "bn" ? "bn-BD" : "en-US";
-      utterance.rate = Math.max(0.7, Math.min(1.4, rate));
-
-      utterance.onend = () => {
-        setStatus("idle");
-        setActiveId(null);
-      };
-      utterance.onerror = () => {
-        setStatus("idle");
-        setActiveId(null);
-      };
-
-      setActiveId(id);
-      setStatus("playing");
-      window.speechSynthesis.speak(utterance);
-    },
-    [supported, dialect, voices, rate]
-  );
-
-  return {
-    supported,
-    status,
-    activeId,
-    voicesCount: voices.length,
-    hasBanglaVoice,
-    isRegionalDialect,
-    play,
-    pause,
-    resume,
-    stop,
-  };
+export function useVoiceOutput() {
+  return useVoiceContext();
 }

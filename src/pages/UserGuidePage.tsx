@@ -59,8 +59,8 @@ export const UserGuidePage: React.FC = () => {
           cta: "SSC/HSC খাত দেখুন",
         },
         {
-          title: "৯. ভাষা, ডায়ালেক্ট ও নেভিগেশন অবস্থান",
-          body: "উপরের হেডার বা প্রোফাইল পাতা থেকে বাংলা ও ইংরেজি পরিবর্তন করুন এবং সাইডবার বামে বা ডানে নেওয়ার সেটিংস বেছে নিন।",
+          title: "৯. ভাষা, ভয়েস ও নেভিগেশন অবস্থান",
+          body: "উপরের হেডার বা প্রোফাইল পাতা থেকে বাংলা ও ইংরেজি পরিবর্তন করুন, ব্রাউজারে উপলব্ধ ভয়েস ও পড়ার গতি পরীক্ষা করুন এবং সাইডবার বামে বা ডানে নেওয়ার সেটিংস বেছে নিন।",
           link: "/profile",
           cta: "সেটিংস খুলুন",
         },
@@ -127,8 +127,8 @@ export const UserGuidePage: React.FC = () => {
           cta: "Explore SSC/HSC fields",
         },
         {
-          title: "9. Language, dialect & sidebar position",
-          body: "Switch between Bangla and English anytime, choose regional dialect preferences (with honest browser fallback), and dock the sidebar Left or Right.",
+          title: "9. Language, voice & sidebar position",
+          body: "Switch between Bangla and English anytime, select and test available browser voices and speech speed, and dock the sidebar Left or Right.",
           link: "/profile",
           cta: "Open Settings",
         },

@@ -4,6 +4,7 @@ import { useApp } from "../../context/AppContext";
 import { PracticeSpec } from "../../data/lessons";
 import { Lang } from "../../data/i18n";
 import { CheckCircleIcon, SparkIcon } from "../icons/DomainIcons";
+import { SpeechOutputBar } from "../voice/VoiceControls";
 
 interface PracticeActivityProps {
   lessonId: string;
@@ -52,7 +53,16 @@ export const PracticeActivity: React.FC<PracticeActivityProps> = ({ lessonId, sp
 
   return (
     <div className="card" style={{ backgroundColor: "var(--surface-subtle)" }}>
-      <p style={{ fontWeight: 600, marginBottom: 12 }}>{prompt}</p>
+      <p style={{ fontWeight: 600, marginBottom: 10 }}>{prompt}</p>
+      <div style={{ marginBottom: 14 }}>
+        <SpeechOutputBar
+          text={`${prompt} ${checklist.join(". ")}`}
+          itemId={`practice-${lessonId}`}
+          contentLang={isBn && spec.promptBn ? "bn" : "en"}
+          label={isBn ? "নির্দেশনা শুনুন" : "Listen to instructions"}
+          compact
+        />
+      </div>
 
       <form onSubmit={handleSaveNote}>
         <label htmlFor={`practice-note-${lessonId}`} style={{ display: "block", fontSize: "0.86rem", marginBottom: 6 }} className="muted">

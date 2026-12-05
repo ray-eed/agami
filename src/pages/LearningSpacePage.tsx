@@ -70,6 +70,7 @@ export const LearningSpacePage: React.FC = () => {
   const title = isBn && lesson.titleBn ? lesson.titleBn : lesson.title;
   const desc = isBn && lesson.descBn ? lesson.descBn : lesson.desc;
   const hasBilingualBody = Boolean(lesson.sectionsBn);
+  const bodyLang: "bn" | "en" = isBn && hasBilingualBody ? "bn" : "en";
 
   const sectionLabels: Record<(typeof SECTION_KEYS)[number], string> = isBn
     ? {
@@ -102,7 +103,29 @@ export const LearningSpacePage: React.FC = () => {
     el?.scrollIntoView({ behavior: state.prefs.reducedMotion ? "auto" : "smooth", block: "start" });
   };
 
-  const fullSummarySpeech = `${title}. ${activeSections.what} ${activeSections.why}`;
+  const sectionSpeechMap: Record<"what" | "why" | "core" | "examples" | "misconceptions", string> = {
+    what: activeSections.what,
+    why: activeSections.why,
+    core: activeSections.core.join(". "),
+    examples: activeSections.examples.join(". "),
+    misconceptions: activeSections.misconceptions
+      .map((m) =>
+        bodyLang === "bn"
+          ? `প্রচলিত ভুল ধারণা: ${m.myth}। বাস্তবতা: ${m.reality}`
+          : `Common myth: ${m.myth}. Reality: ${m.reality}`
+      )
+      .join(" "),
+  };
+
+  const fullLessonSpeech = [
+    bodyLang === "bn" ? title : lesson.title,
+    bodyLang === "bn" ? desc : lesson.desc,
+    sectionSpeechMap.what,
+    sectionSpeechMap.why,
+    sectionSpeechMap.core,
+    sectionSpeechMap.examples,
+    sectionSpeechMap.misconceptions,
+  ].join(". ");
 
   return (
     <>
@@ -132,14 +155,20 @@ export const LearningSpacePage: React.FC = () => {
           )}
         </div>
 
-        <h1 style={{ maxWidth: "24ch" }}>{title}</h1>
+        <h1 style={{ maxWidth: "34ch" }}>{title}</h1>
         <p className="muted" style={{ fontSize: "1.06rem", maxWidth: "62ch", marginBottom: 16 }}>
           {desc}
         </p>
 
-        {/* Voice output for lesson overview */}
+        {/* Full-lesson Read Aloud */}
         <div style={{ marginBottom: 18 }}>
-          <SpeechOutputBar text={fullSummarySpeech} itemId={`lesson-${lesson.id}`} />
+          <SpeechOutputBar
+            text={fullLessonSpeech}
+            itemId={`lesson-${lesson.id}-full`}
+            contentLang={bodyLang}
+            label={isBn ? "পুরো পাঠ শুনুন" : "Listen to full lesson"}
+            showVoiceSelector
+          />
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
@@ -259,6 +288,16 @@ export const LearningSpacePage: React.FC = () => {
                     >
                       {isDone ? `✓ ${t.sectionDone}` : t.markSectionRead}
                     </button>
+                  </div>
+
+                  <div style={{ marginBottom: 12 }}>
+                    <SpeechOutputBar
+                      text={sectionSpeechMap[key]}
+                      itemId={`lesson-${lesson.id}-${key}`}
+                      contentLang={bodyLang}
+                      label={isBn ? "এই অংশ শুনুন" : "Listen to section"}
+                      compact
+                    />
                   </div>
 
                   <div className="lesson-section-body">

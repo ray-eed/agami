@@ -115,18 +115,9 @@ export const ExplorePage: React.FC = () => {
           />
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
-            gap: 12,
-            alignItems: "end",
-          }}
-        >
+        <div className="filter-bar-grid">
           <label>
-            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: 5 }}>
-              {t.filters.domain}
-            </span>
+            <span className="field-label">{t.filters.domain}</span>
             <select
               className="select"
               value={domainFilter}
@@ -145,9 +136,7 @@ export const ExplorePage: React.FC = () => {
           </label>
 
           <label>
-            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: 5 }}>
-              {t.filters.difficulty}
-            </span>
+            <span className="field-label">{t.filters.difficulty}</span>
             <select
               className="select"
               value={difficultyFilter}
@@ -160,9 +149,7 @@ export const ExplorePage: React.FC = () => {
           </label>
 
           <label>
-            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: 5 }}>
-              {t.filters.language}
-            </span>
+            <span className="field-label">{t.filters.language}</span>
             <select className="select" value={langFilter} onChange={(e) => setLangFilter(e.target.value)}>
               <option value="">{t.filters.allLanguages}</option>
               <option value="EN/BN">Bangla + English (EN/BN)</option>
@@ -171,9 +158,7 @@ export const ExplorePage: React.FC = () => {
           </label>
 
           <label>
-            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: 5 }}>
-              {t.filters.duration}
-            </span>
+            <span className="field-label">{t.filters.duration}</span>
             <select
               className="select"
               value={durationFilter}
@@ -186,9 +171,7 @@ export const ExplorePage: React.FC = () => {
           </label>
 
           <label>
-            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: 5 }}>
-              {t.filters.format}
-            </span>
+            <span className="field-label">{t.filters.format}</span>
             <select className="select" value={formatFilter} onChange={(e) => setFormatFilter(e.target.value)}>
               <option value="">{t.filters.allFormats}</option>
               <option value="Interactive Lesson">{t.filters.formatInteractive}</option>
