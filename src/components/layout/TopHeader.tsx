@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { AgamiLogo } from "../icons/AgamiLogo";
 import { AccessibilityIcon, NavIcon } from "../icons/DomainIcons";
@@ -10,8 +10,32 @@ export const TopHeader: React.FC = () => {
   const { state, setPref } = useApp();
   const { lang, theme } = state.prefs;
   const isBn = lang === "bn";
+  const location = useLocation();
+
   const [a11yOpen, setA11yOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const a11yAnchorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const syncScrollState = () => {
+      rafId = 0;
+      const scrolled = window.scrollY > 20;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+    };
+
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(syncScrollState);
+    };
+
+    syncScrollState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    };
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!a11yOpen) return;
@@ -39,8 +63,12 @@ export const TopHeader: React.FC = () => {
     { to: "/guide", label: isBn ? "নির্দেশিকা" : "User Guide" },
   ];
 
+  const headerClassName = isScrolled
+    ? "site-header site-header--unified is-scrolled"
+    : "site-header site-header--unified";
+
   return (
-    <header className="site-header site-header--unified">
+    <header className={headerClassName}>
       <a href="#main-content" className="skip-link">
         {isBn ? "মূল বিষয়বস্তুতে যান" : "Skip to main content"}
       </a>

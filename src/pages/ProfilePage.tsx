@@ -46,19 +46,17 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <>
-      <Section variant="white" compact ariaLabel={t.title}>
-        <div className="workspace-hero-shell">
-          <CornerSculptureHalo variant="lilac" />
-          <div className="workspace-hero-shell__content">
-            <p className="eyebrow">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              <span>{UI_COPY[lang].nav.profile}</span>
-            </p>
-            <h1>{t.title}</h1>
-            <p className="muted" style={{ maxWidth: "60ch", marginBottom: 0 }}>
-              {t.subtitle}
-            </p>
-          </div>
+      <Section variant="white" compact className="workspace-hero-shell" ariaLabel={t.title}>
+        <CornerSculptureHalo variant="lilac" />
+        <div className="workspace-hero-shell__content">
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            <span>{UI_COPY[lang].nav.profile}</span>
+          </p>
+          <h1>{t.title}</h1>
+          <p className="muted" style={{ maxWidth: "60ch", marginBottom: 0 }}>
+            {t.subtitle}
+          </p>
         </div>
       </Section>
 

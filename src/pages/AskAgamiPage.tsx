@@ -108,10 +108,14 @@ export const AskAgamiPage: React.FC = () => {
   if (!activeTab) {
     return (
       <>
-        <Section variant="white" ariaLabel={t.title}>
-          <div className="ask-landing workspace-hero-shell">
-            <CornerSculptureHalo variant="lilac" />
-            <div className="ask-landing__center workspace-hero-shell__content">
+        <Section
+          variant="white"
+          className="workspace-hero-shell workspace-hero-shell--centered"
+          ariaLabel={t.title}
+        >
+          <CornerSculptureHalo variant="lilac" />
+          <div className="ask-landing workspace-hero-shell__content">
+            <div className="ask-landing__center">
               <p className="eyebrow eyebrow--accent" style={{ justifyContent: "center" }}>
                 <span className="eyebrow-dot eyebrow-dot--lilac" aria-hidden="true" />
                 <span>{t.eyebrow}</span>

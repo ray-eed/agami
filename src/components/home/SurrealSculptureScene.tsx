@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { StaticSculptureFallback } from "../common/SculpturalAccents";
+import { OceanBubblesLayer } from "./OceanBubblesLayer";
 
 interface SculptureProps {
   theme: "light" | "dark";
@@ -20,13 +21,40 @@ interface RibbonOptions {
   radialSegments?: number;
   twistRadians?: number;
   widthWave?: number;
+  /** Fraction [0..0.5] of arc length from each open end that tapers smoothly to the tip */
+  taperZone?: number;
+  widthTaperExponent?: number;
+  thicknessTaperExponent?: number;
+  minTipScale?: number;
+  superellipseX?: number;
+  superellipseY?: number;
 }
 
 interface TransportFrame {
   pos: THREE.Vector3;
+  t: THREE.Vector3;
   n: THREE.Vector3;
   b: THREE.Vector3;
   rx: number;
+  ry: number;
+}
+
+/**
+ * Computes a C1-smooth calligraphic taper curve along open ribbon ends so thickness and
+ * width narrow gradually to a fine rounded tip without sudden flat-cut pipe transitions.
+ */
+function computeCalligraphicTaper(
+  u: number,
+  closed: boolean,
+  taperZone: number,
+  exponent: number,
+  minScale: number
+): number {
+  if (closed || taperZone <= 0) return 1;
+  const distFromEnd = Math.min(u, 1 - u);
+  const s = THREE.MathUtils.clamp(distFromEnd / taperZone, 0, 1);
+  const eased = Math.pow(Math.sin(s * Math.PI * 0.5), exponent);
+  return minScale + (1 - minScale) * eased;
 }
 
 function canUseWebGL(): boolean {
@@ -50,10 +78,17 @@ function computeRibbonFrames({
   curve,
   closed,
   width,
+  thickness,
   tubularSegments,
   twistRadians = 0,
   widthWave = 0.1,
-}: Omit<RibbonOptions, "thickness" | "radialSegments"> & { tubularSegments: number }): TransportFrame[] {
+  taperZone = 0.28,
+  widthTaperExponent = 1.35,
+  thicknessTaperExponent = 1.1,
+  minTipScale = 0.015,
+}: Omit<RibbonOptions, "radialSegments" | "superellipseX" | "superellipseY"> & {
+  tubularSegments: number;
+}): TransportFrame[] {
   const pts: THREE.Vector3[] = [];
   const tangents: THREE.Vector3[] = [];
   for (let i = 0; i <= tubularSegments; i++) {
@@ -67,8 +102,8 @@ function computeRibbonFrames({
   let prevN = new THREE.Vector3().crossVectors(tangents[0], refUp).normalize();
   let prevB = new THREE.Vector3().crossVectors(tangents[0], prevN).normalize();
 
-  const rawFrames: { pos: THREE.Vector3; n: THREE.Vector3; b: THREE.Vector3 }[] = [
-    { pos: pts[0], n: prevN.clone(), b: prevB.clone() },
+  const rawFrames: { pos: THREE.Vector3; t: THREE.Vector3; n: THREE.Vector3; b: THREE.Vector3 }[] = [
+    { pos: pts[0], t: tangents[0], n: prevN.clone(), b: prevB.clone() },
   ];
 
   const rotAxis = new THREE.Vector3();
@@ -89,7 +124,7 @@ function computeRibbonFrames({
     }
     prevN.addScaledVector(currT, -prevN.dot(currT)).normalize();
     prevB = new THREE.Vector3().crossVectors(currT, prevN).normalize();
-    rawFrames.push({ pos: pts[i], n: prevN.clone(), b: prevB.clone() });
+    rawFrames.push({ pos: pts[i], t: currT, n: prevN.clone(), b: prevB.clone() });
   }
 
   let holonomy = 0;
@@ -116,12 +151,19 @@ function computeRibbonFrames({
       .addScaledVector(f.n, -sinTw)
       .addScaledVector(f.b, cosTw);
 
-    // Gentle rounded ribbon-tongue taper on open ends (avoids needle tips)
-    const endTaper = closed ? 1 : Math.pow(Math.sin(Math.PI * u), 0.19);
+    const widthTaper = computeCalligraphicTaper(u, closed, taperZone, widthTaperExponent, minTipScale);
+    const thicknessTaper = computeCalligraphicTaper(
+      u,
+      closed,
+      taperZone,
+      thicknessTaperExponent,
+      minTipScale
+    );
     const wave = closed ? 1 + widthWave * Math.sin(u * Math.PI * 2) : 1 + widthWave * Math.sin(u * Math.PI);
-    const rx = (width * 0.5) * wave * Math.max(endTaper, 0.04);
+    const rx = width * 0.5 * wave * widthTaper;
+    const ry = thickness * 0.5 * thicknessTaper;
 
-    return { pos: f.pos, n: nTwisted, b: bTwisted, rx };
+    return { pos: f.pos, t: f.t, n: nTwisted, b: bTwisted, rx, ry };
   });
 }
 
@@ -134,6 +176,9 @@ function createSculptedRibbonGeometry(options: RibbonOptions): THREE.BufferGeome
     thickness,
     tubularSegments = 160,
     radialSegments = 28,
+    minTipScale = 0.015,
+    superellipseX = 0.85,
+    superellipseY = 0.92,
   } = options;
 
   const frames = computeRibbonFrames({ ...options, tubularSegments });
@@ -145,8 +190,6 @@ function createSculptedRibbonGeometry(options: RibbonOptions): THREE.BufferGeome
   for (let i = 0; i < ringCount; i++) {
     const u = i / tubularSegments;
     const frame = frames[i];
-    const endTaper = closed ? 1 : Math.pow(Math.sin(Math.PI * u), 0.19);
-    const ry = (thickness * 0.5) * Math.max(endTaper, 0.04);
 
     for (let j = 0; j < radialSegments; j++) {
       const v = j / radialSegments;
@@ -154,8 +197,8 @@ function createSculptedRibbonGeometry(options: RibbonOptions): THREE.BufferGeome
       const cosP = Math.cos(phi);
       const sinP = Math.sin(phi);
 
-      const shapedX = Math.sign(cosP) * Math.pow(Math.abs(cosP), 0.85) * frame.rx;
-      const shapedY = Math.sign(sinP) * Math.pow(Math.abs(sinP), 0.92) * ry;
+      const shapedX = Math.sign(cosP) * Math.pow(Math.abs(cosP), superellipseX) * frame.rx;
+      const shapedY = Math.sign(sinP) * Math.pow(Math.abs(sinP), superellipseY) * frame.ry;
 
       positions.push(
         frame.pos.x + frame.n.x * shapedX + frame.b.x * shapedY,
@@ -184,13 +227,24 @@ function createSculptedRibbonGeometry(options: RibbonOptions): THREE.BufferGeome
   }
 
   if (!closed) {
+    // Extend micro-domed tip apex slightly along tangent so normals remain smooth down to ~0 radius
+    const tipExtend = Math.max(thickness * minTipScale * 1.4, 0.0025);
+    const fStart = frames[0];
     const startCenterIdx = positions.length / 3;
-    positions.push(frames[0].pos.x, frames[0].pos.y, frames[0].pos.z);
+    positions.push(
+      fStart.pos.x - fStart.t.x * tipExtend,
+      fStart.pos.y - fStart.t.y * tipExtend,
+      fStart.pos.z - fStart.t.z * tipExtend
+    );
     uvs.push(0, 0.5);
 
+    const fEnd = frames[tubularSegments];
     const endCenterIdx = positions.length / 3;
-    const pEnd = frames[tubularSegments].pos;
-    positions.push(pEnd.x, pEnd.y, pEnd.z);
+    positions.push(
+      fEnd.pos.x + fEnd.t.x * tipExtend,
+      fEnd.pos.y + fEnd.t.y * tipExtend,
+      fEnd.pos.z + fEnd.t.z * tipExtend
+    );
     uvs.push(1, 0.5);
 
     const lastRow = tubularSegments * radialSegments;
@@ -273,11 +327,11 @@ const SculptureRig: React.FC<SculptureProps> = ({
     // 2. Secondary Curve A: Muted Blue S-Ribbon (#B8C9D8) weaving smoothly through upper aperture
     const blueCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-1.38, -0.58, -0.44),
+        new THREE.Vector3(-1.3, -0.46, -0.5),
         new THREE.Vector3(-0.68, 0.44, -1.08),
         new THREE.Vector3(0.22, 0.68, 0.06),
         new THREE.Vector3(0.84, 0.56, 0.72),
-        new THREE.Vector3(1.26, 0.22, 0.54),
+        new THREE.Vector3(1.22, 0.16, 0.44),
       ],
       false,
       "centripetal"
@@ -287,20 +341,24 @@ const SculptureRig: React.FC<SculptureProps> = ({
       closed: false,
       width: 0.25,
       thickness: 0.07,
-      tubularSegments: 132,
+      tubularSegments: 160,
       radialSegments: 24,
       twistRadians: Math.PI * 0.5,
       widthWave: 0.1,
+      taperZone: 0.28,
+      widthTaperExponent: 1.35,
+      thicknessTaperExponent: 1.12,
+      minTipScale: 0.014,
     });
 
     // 3. Secondary Curve B: Warm Ivory Ribbon (#F1EEDF) cradling outer-left & lower contour
     const ivoryCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-1.34, 0.54, -0.58),
+        new THREE.Vector3(-1.26, 0.56, -0.56),
         new THREE.Vector3(-1.54, -0.24, 0.24),
         new THREE.Vector3(-1.02, -1.12, 0.86),
         new THREE.Vector3(0.16, -1.28, 0.66),
-        new THREE.Vector3(0.92, -0.82, 0.14),
+        new THREE.Vector3(0.96, -0.78, 0.06),
       ],
       false,
       "centripetal"
@@ -310,23 +368,42 @@ const SculptureRig: React.FC<SculptureProps> = ({
       closed: false,
       width: 0.23,
       thickness: 0.066,
-      tubularSegments: 128,
+      tubularSegments: 160,
       radialSegments: 24,
       twistRadians: -Math.PI * 0.5,
       widthWave: 0.1,
+      taperZone: 0.3,
+      widthTaperExponent: 1.35,
+      thicknessTaperExponent: 1.12,
+      minTipScale: 0.014,
     });
 
     // 4. Subtle Champagne Gold Filament (#D8C794) tracing cleanly outside upper Lavender crest
     const goldPts: THREE.Vector3[] = [];
     const lobeCenter = new THREE.Vector2(0.22, 0.56);
-    for (let i = 0; i <= 14; i++) {
-      const u = 0.14 + (i / 14) * 0.22;
+    for (let i = 0; i <= 16; i++) {
+      const u = 0.138 + (i / 16) * 0.224;
       const p = primaryCurve.getPointAt(u);
       const dir = new THREE.Vector2(p.x - lobeCenter.x, p.y - lobeCenter.y).normalize();
       goldPts.push(new THREE.Vector3(p.x + dir.x * 0.25, p.y + dir.y * 0.25, p.z + 0.08));
     }
     const goldCurve = new THREE.CatmullRomCurve3(goldPts, false, "centripetal");
-    const goldGeo = new THREE.TubeGeometry(goldCurve, 72, 0.011, 12, false);
+    const goldGeo = createSculptedRibbonGeometry({
+      curve: goldCurve,
+      closed: false,
+      width: 0.023,
+      thickness: 0.021,
+      tubularSegments: 112,
+      radialSegments: 16,
+      twistRadians: 0,
+      widthWave: 0,
+      taperZone: 0.32,
+      widthTaperExponent: 1.25,
+      thicknessTaperExponent: 1.25,
+      minTipScale: 0.03,
+      superellipseX: 1,
+      superellipseY: 1,
+    });
 
     return { primaryGeo, blueGeo, ivoryGeo, goldGeo };
   }, []);
@@ -577,6 +654,12 @@ export const SurrealSculptureScene: React.FC<SurrealSculptureCanvasProps> = ({
             }}
           >
             <SculptureRig
+              theme={theme}
+              reducedMotion={reducedMotion}
+              pointerRef={pointerRef}
+              scrollProgressRef={scrollProgressRef}
+            />
+            <OceanBubblesLayer
               theme={theme}
               reducedMotion={reducedMotion}
               pointerRef={pointerRef}

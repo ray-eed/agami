@@ -41,19 +41,17 @@ export const MyLearningPage: React.FC = () => {
 
   return (
     <>
-      <Section variant="white" compact ariaLabel={t.title}>
-        <div className="workspace-hero-shell">
-          <CornerSculptureHalo variant="gold" />
-          <div className="workspace-hero-shell__content">
-            <p className="eyebrow">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              <span>{UI_COPY[lang].nav.mylearning}</span>
-            </p>
-            <h1>{t.title}</h1>
-            <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
-              {t.subtitle}
-            </p>
-          </div>
+      <Section variant="white" compact className="workspace-hero-shell" ariaLabel={t.title}>
+        <CornerSculptureHalo variant="gold" />
+        <div className="workspace-hero-shell__content">
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            <span>{UI_COPY[lang].nav.mylearning}</span>
+          </p>
+          <h1>{t.title}</h1>
+          <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
+            {t.subtitle}
+          </p>
         </div>
 
         <div className="domains-ruled-index" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>

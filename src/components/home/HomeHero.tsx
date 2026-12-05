@@ -125,6 +125,10 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
+      {/* Ambient Ocean of Knowledge Backdrop Atmosphere (depth diffusion + subtle caustics) */}
+      <div className="hero-ocean-atmosphere" aria-hidden="true" />
+      <div className="hero-ocean-caustics" aria-hidden="true" />
+
       {/* Layer A + B — Full-Viewport Surreal 3D Backdrop Stage */}
       <div className="hero-canvas-backdrop">
         <Suspense

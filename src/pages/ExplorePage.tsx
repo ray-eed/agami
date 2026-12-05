@@ -84,19 +84,17 @@ export const ExplorePage: React.FC = () => {
 
   return (
     <>
-      <Section variant="white" compact ariaLabel={t.title}>
-        <div className="workspace-hero-shell">
-          <CornerSculptureHalo variant="cream" />
-          <div className="workspace-hero-shell__content">
-            <p className="eyebrow">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              <span>{UI_COPY[lang].nav.explore}</span>
-            </p>
-            <h1>{t.title}</h1>
-            <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
-              {t.subtitle}
-            </p>
-          </div>
+      <Section variant="white" compact className="workspace-hero-shell" ariaLabel={t.title}>
+        <CornerSculptureHalo variant="cream" />
+        <div className="workspace-hero-shell__content">
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            <span>{UI_COPY[lang].nav.explore}</span>
+          </p>
+          <h1>{t.title}</h1>
+          <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
+            {t.subtitle}
+          </p>
         </div>
 
         <div style={{ maxWidth: 620, marginBottom: 20 }}>
