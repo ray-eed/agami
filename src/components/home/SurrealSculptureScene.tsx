@@ -1,4 +1,4 @@
-import React, { Component, ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Component, ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -273,32 +273,52 @@ const SculptureRig: React.FC<SculptureProps> = ({
   const secondaryGroupRef = useRef<THREE.Group>(null);
 
   const settleRef = useRef(reducedMotion ? 1 : 0);
-  const { invalidate, viewport } = useThree();
+  const { gl, invalidate, viewport, size } = useThree();
 
-  // Wide desktop full-screen framing shifts sculpture center-right so left editorial copy reads cleanly;
-  // narrow mobile viewports center the sculpture cleanly above the stacked hero text.
-  const isWideDesktop = viewport.aspect > 1.35;
-  const restX = isWideDesktop ? Math.min(0.95, viewport.width * 0.16) : 0;
-  const restY = isWideDesktop ? 0.08 : 0.02;
-  const restScale = isWideDesktop ? 1.04 : 0.9;
+  const isCompact = size.width <= 960;
+  const isWideDesktop = size.width >= 961 && viewport.aspect > 1.25;
   const restRotX = 0.08;
   const restRotY = -0.22;
 
-  useEffect(() => {
-    if (!reducedMotion) return;
+  const [heroMetrics, setHeroMetrics] = useState({ actionsBottomRatio: 0.44, textBottomRatio: 0.28 });
 
-    if (rootRef.current) {
-      rootRef.current.position.set(restX, restY, 0);
-      rootRef.current.rotation.set(restRotX, restRotY, 0);
-      rootRef.current.scale.setScalar(restScale);
-    }
-    if (secondaryGroupRef.current) {
-      secondaryGroupRef.current.rotation.z = 0;
-    }
-    invalidate();
-  }, [reducedMotion, theme, restX, restY, restScale, invalidate]);
+  useLayoutEffect(() => {
+    if (!isCompact || typeof ResizeObserver === "undefined") return;
+    const heroEl = gl.domElement.closest(".hero-immersive") as HTMLElement | null;
+    if (!heroEl) return;
 
-  const geometries = useMemo(() => {
+    const actionsEl = heroEl.querySelector(".hero-actions") as HTMLElement | null;
+    const introEl = heroEl.querySelector(".hero-copy-intro") as HTMLElement | null;
+
+    const measure = () => {
+      const heroRect = heroEl.getBoundingClientRect();
+      if (heroRect.height <= 0) return;
+      const actionsBottomPx = actionsEl
+        ? actionsEl.getBoundingClientRect().bottom - heroRect.top
+        : introEl
+        ? introEl.getBoundingClientRect().bottom - heroRect.top
+        : heroRect.height * 0.44;
+      const textBottomPx = actionsEl
+        ? actionsEl.getBoundingClientRect().top - heroRect.top
+        : actionsBottomPx;
+      const nextActions = THREE.MathUtils.clamp(actionsBottomPx / heroRect.height, 0.26, 0.72);
+      const nextText = THREE.MathUtils.clamp(textBottomPx / heroRect.height, 0.16, 0.56);
+      setHeroMetrics((prev) =>
+        Math.abs(prev.actionsBottomRatio - nextActions) < 0.01 &&
+        Math.abs(prev.textBottomRatio - nextText) < 0.01
+          ? prev
+          : { actionsBottomRatio: nextActions, textBottomRatio: nextText }
+      );
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(heroEl);
+    if (introEl) ro.observe(introEl);
+    return () => ro.disconnect();
+  }, [gl, isCompact, size.width, size.height, theme]);
+
+  const { geometries, rotatedBounds } = useMemo(() => {
     // 1. Primary Focal Point: Soft Lavender continuous infinity-flow ribbon (#C9B8D9)
     const primaryPoints: THREE.Vector3[] = [];
     const loopSamples = 24;
@@ -405,8 +425,106 @@ const SculptureRig: React.FC<SculptureProps> = ({
       superellipseY: 1,
     });
 
-    return { primaryGeo, blueGeo, ivoryGeo, goldGeo };
+    const euler = new THREE.Euler(restRotX, restRotY, 0);
+    const vertex = new THREE.Vector3();
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let maxZ = -Infinity;
+
+    for (const geo of [primaryGeo, blueGeo, ivoryGeo, goldGeo]) {
+      const pos = geo.attributes.position;
+      if (!pos) continue;
+      for (let i = 0; i < pos.count; i++) {
+        vertex.fromBufferAttribute(pos, i).applyEuler(euler);
+        if (vertex.x < minX) minX = vertex.x;
+        if (vertex.x > maxX) maxX = vertex.x;
+        if (vertex.y < minY) minY = vertex.y;
+        if (vertex.y > maxY) maxY = vertex.y;
+        if (vertex.z > maxZ) maxZ = vertex.z;
+      }
+    }
+
+    return {
+      geometries: { primaryGeo, blueGeo, ivoryGeo, goldGeo },
+      rotatedBounds: {
+        halfW: (maxX - minX) * 0.5,
+        halfH: (maxY - minY) * 0.5,
+        centerX: (minX + maxX) * 0.5,
+        centerY: (minY + maxY) * 0.5,
+        maxZ,
+      },
+    };
   }, []);
+
+  // Desktop preserves exact asymmetric studio framing; compact / portrait viewports compute
+  // exact perspective frustum containment from the rotated sculpture bounds so zero ribbons crop.
+  let restX = Math.min(0.95, viewport.width * 0.16);
+  let restY = 0.08;
+  let restScale = 1.04;
+
+  if (!isWideDesktop) {
+    const CAMERA_Z = 5.1;
+    const CAMERA_Y = 0.04;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(19));
+    // Viewport-aware responsive framing: portrait adapts cleanly to measured hero content bounds
+    // across short and tall phones/tablets; landscape places the artwork harmoniously on the right.
+    const isPortraitCompact = isCompact && viewport.aspect < 1;
+
+    let fillW = isCompact ? 0.6 : 0.72;
+    let fillH = isCompact ? 0.74 : 0.7;
+    let maxStageScale = isCompact ? 0.68 : 0.88;
+    let horizontalBias = isCompact ? 0.34 : 0.28;
+    let targetCenterY = isCompact ? CAMERA_Y - 0.04 : CAMERA_Y;
+
+    if (isPortraitCompact) {
+      const isNarrow = size.width < 360;
+      const isTablet = size.width > 430;
+      const isShort = size.height < 680;
+
+      fillW = isNarrow ? 0.88 : isTablet ? 0.78 : 0.9;
+      maxStageScale = isNarrow ? 0.68 : isTablet ? 0.86 : 0.78;
+      horizontalBias = isTablet ? 0.12 : 0;
+
+      const safeTopRatio = isShort
+        ? Math.max(heroMetrics.textBottomRatio + 0.04, heroMetrics.actionsBottomRatio - 0.1)
+        : Math.max(heroMetrics.textBottomRatio + 0.06, heroMetrics.actionsBottomRatio - 0.03);
+      const safeBottomRatio = 1 - Math.min(0.08, 42 / Math.max(size.height, 420));
+
+      const availableSpanRatio = Math.max(0.4, safeBottomRatio - safeTopRatio);
+      const zoneCenterRatio = safeTopRatio + availableSpanRatio * 0.52;
+      const zoneCenterNdc = 1 - 2 * zoneCenterRatio;
+
+      fillH = THREE.MathUtils.clamp(availableSpanRatio * 0.88, 0.42, 0.66);
+      targetCenterY = CAMERA_Y + zoneCenterNdc * (CAMERA_Z * tanHalfFov);
+    }
+
+    const scaleByW =
+      (fillW * CAMERA_Z * tanHalfFov * viewport.aspect) /
+      (rotatedBounds.halfW + fillW * tanHalfFov * viewport.aspect * rotatedBounds.maxZ);
+    const scaleByH =
+      (fillH * CAMERA_Z * tanHalfFov) /
+      (rotatedBounds.halfH + fillH * tanHalfFov * rotatedBounds.maxZ);
+
+    restScale = Math.min(scaleByW, scaleByH, maxStageScale);
+    restX = -rotatedBounds.centerX * restScale + horizontalBias;
+    restY = targetCenterY - rotatedBounds.centerY * restScale;
+  }
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+
+    if (rootRef.current) {
+      rootRef.current.position.set(restX, restY, 0);
+      rootRef.current.rotation.set(restRotX, restRotY, 0);
+      rootRef.current.scale.setScalar(restScale);
+    }
+    if (secondaryGroupRef.current) {
+      secondaryGroupRef.current.rotation.z = 0;
+    }
+    invalidate();
+  }, [reducedMotion, theme, restX, restY, restScale, invalidate]);
 
   useEffect(() => {
     return () => {
@@ -426,19 +544,22 @@ const SculptureRig: React.FC<SculptureProps> = ({
     settleRef.current = THREE.MathUtils.damp(settleRef.current, 1, 2.4, dt);
     const settle = settleRef.current;
 
-    const px = pointerRef.current.x;
-    const py = pointerRef.current.y;
+    const px = isCompact ? 0 : pointerRef.current.x;
+    const py = isCompact ? 0 : pointerRef.current.y;
     const scrollP = scrollProgressRef.current;
 
     // Slow ambient sway + gentle pointer tilt + gradual scroll elevation & turn
-    const gentleSway = Math.sin(t * 0.28) * 0.055;
-    const gentleFloat = Math.sin(t * 0.45) * 0.032;
+    const motionAmp = isCompact ? 0.72 : 1;
+    const gentleSway = Math.sin(t * 0.28) * 0.055 * motionAmp;
+    const gentleFloat = Math.sin(t * 0.45) * 0.032 * motionAmp;
 
-    const targetRotY = restRotY + gentleSway + px * 0.085 + scrollP * 0.34 + (1 - settle) * -0.22;
-    const targetRotX = restRotX - py * 0.05 - scrollP * 0.08;
+    const targetRotY = restRotY + gentleSway + px * 0.085 + scrollP * (isCompact ? 0.14 : 0.34) + (1 - settle) * -0.22;
+    const targetRotX = restRotX - py * 0.05 - scrollP * (isCompact ? 0.03 : 0.08);
     const targetX = restX - scrollP * (isWideDesktop ? 0.22 : 0);
-    const targetY = restY + gentleFloat + scrollP * 0.32;
-    const targetScale = (restScale - 0.05 + settle * 0.05) * (1 - scrollP * 0.08);
+    const targetY = restY + gentleFloat + scrollP * (isCompact ? 0.1 : 0.32);
+    const targetScale =
+      (restScale - (isCompact ? 0.02 : 0.05) + settle * (isCompact ? 0.02 : 0.05)) *
+      (1 - scrollP * (isCompact ? 0.04 : 0.08));
 
     rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, 3.6, dt);
     rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, 3.6, dt);
@@ -455,7 +576,7 @@ const SculptureRig: React.FC<SculptureProps> = ({
 
   return (
     <>
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={isCompact ? 128 : 256} frames={1}>
         <Lightformer
           form="rect"
           intensity={isDark ? 1.0 : 1.35}
@@ -490,13 +611,13 @@ const SculptureRig: React.FC<SculptureProps> = ({
         />
       </Environment>
 
-      <ambientLight intensity={isDark ? 0.34 : 0.46} color="#F5F3E7" />
-      <hemisphereLight args={["#FAF8F0", "#9FB2C5", isDark ? 0.26 : 0.36]} />
+      <ambientLight intensity={isDark ? (isCompact ? 0.32 : 0.34) : isCompact ? 0.48 : 0.46} color="#F5F3E7" />
+      <hemisphereLight args={["#FAF8F0", "#9FB2C5", isDark ? (isCompact ? 0.25 : 0.26) : 0.36]} />
       <directionalLight
         position={[-4.5, 5.5, 4.5]}
-        intensity={isDark ? 1.45 : 1.82}
+        intensity={isDark ? (isCompact ? 1.28 : 1.45) : isCompact ? 1.74 : 1.82}
         color="#FFFDF8"
-        castShadow
+        castShadow={!isCompact}
       />
       <directionalLight position={[4.5, 3.0, -4.2]} intensity={1.25} color="#DCE8F4" />
       <directionalLight position={[1.5, -3.5, 2.5]} intensity={0.42} color="#F1EEDF" />
@@ -559,15 +680,17 @@ const SculptureRig: React.FC<SculptureProps> = ({
         </mesh>
       </group>
 
-      <ContactShadows
-        position={[restX, -1.56, 0]}
-        opacity={isDark ? 0.34 : 0.18}
-        scale={6.4}
-        blur={2.8}
-        far={3.4}
-        resolution={256}
-        color={isDark ? "#05070C" : "#2A3853"}
-      />
+      {!isCompact && (
+        <ContactShadows
+          position={[restX, -1.56, 0]}
+          opacity={isDark ? 0.34 : 0.18}
+          scale={6.4}
+          blur={2.8}
+          far={3.4}
+          resolution={256}
+          color={isDark ? "#05070C" : "#2A3853"}
+        />
+      )}
     </>
   );
 };
@@ -603,7 +726,18 @@ export const SurrealSculptureScene: React.FC<SurrealSculptureCanvasProps> = ({
 }) => {
   const webglAvailable = useMemo(() => canUseWebGL(), []);
   const [contextLost, setContextLost] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState(
+    () => typeof window !== "undefined" && window.innerWidth <= 960
+  );
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 960px)");
+    setIsCompactViewport(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsCompactViewport(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const handleContextLost = useCallback((e: Event) => {
     e.preventDefault();
@@ -636,8 +770,8 @@ export const SurrealSculptureScene: React.FC<SurrealSculptureCanvasProps> = ({
       <WebGLErrorBoundary fallback={<StaticSculptureFallback theme={theme} />}>
         <Suspense fallback={<StaticSculptureFallback theme={theme} />}>
           <Canvas
-            shadows="soft"
-            dpr={[1, 1.75]}
+            shadows={isCompactViewport ? false : "soft"}
+            dpr={isCompactViewport ? [1, 1.35] : [1, 1.75]}
             frameloop={reducedMotion ? "demand" : "always"}
             camera={{ position: [0, 0.04, 5.1], fov: 38 }}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

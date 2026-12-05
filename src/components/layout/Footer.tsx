@@ -13,15 +13,15 @@ export const Footer: React.FC = () => {
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
-          <div className="footer-col">
-            <Link to="/" className="brand-link" style={{ marginBottom: 12 }}>
-              <AgamiLogo size={32} />
-              <span className="brand-text">
-                <span className="brand-name">{t.brandName}</span>
-                <span className="brand-tagline">{t.tagline}</span>
-              </span>
+          <div className="footer-col footer-brand-col">
+            <Link
+              to="/"
+              className="brand-link brand-link--footer"
+              aria-label={lang === "bn" ? "আগামী — জীবনের জন্য দক্ষতা" : "Agami — Skills for Life"}
+            >
+              <AgamiLogo variant="full" />
             </Link>
-            <p className="muted" style={{ fontSize: "0.92rem", maxWidth: "34ch", marginTop: 10 }}>
+            <p className="muted" style={{ fontSize: "0.92rem", maxWidth: "34ch", marginTop: 14 }}>
               {t.supportingLine}
             </p>
           </div>

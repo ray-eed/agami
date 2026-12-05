@@ -3,7 +3,6 @@ import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 import { VoiceProvider, useVoiceContext } from "./context/VoiceContext";
 import { TopHeader } from "./components/layout/TopHeader";
-import { MobileNav } from "./components/layout/MobileNav";
 import { Footer } from "./components/layout/Footer";
 import { GuidedTour } from "./components/help/GuidedTour";
 import { HomePage } from "./pages/HomePage";
@@ -44,7 +43,6 @@ const AppShell: React.FC = () => {
           </Routes>
         </main>
         <Footer />
-        <MobileNav />
       </div>
       <GuidedTour />
     </div>

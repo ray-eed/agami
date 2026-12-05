@@ -49,41 +49,41 @@ export const MyLearningPage: React.FC = () => {
             <span>{UI_COPY[lang].nav.mylearning}</span>
           </p>
           <h1>{t.title}</h1>
-          <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
+          <p className="muted workspace-lead" style={{ maxWidth: "56ch", marginBottom: 22 }}>
             {t.subtitle}
           </p>
         </div>
 
-        <div className="domains-ruled-index" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
-          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
-            <div className="muted" style={{ fontSize: "0.84rem" }}>
+        <div className="domains-ruled-index domains-ruled-index--stats">
+          <div className="domain-index-item">
+            <div className="muted domain-stat-label">
               {t.continueTitle}
             </div>
-            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
+            <div className="domain-stat-value">
               {inProgressIds.length}
             </div>
           </div>
-          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
-            <div className="muted" style={{ fontSize: "0.84rem" }}>
+          <div className="domain-index-item">
+            <div className="muted domain-stat-label">
               {t.completedTitle}
             </div>
-            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
+            <div className="domain-stat-value">
               {completedLessons.length}
             </div>
           </div>
-          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
-            <div className="muted" style={{ fontSize: "0.84rem" }}>
+          <div className="domain-index-item">
+            <div className="muted domain-stat-label">
               {t.savedTitle}
             </div>
-            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
+            <div className="domain-stat-value">
               {savedLessons.length}
             </div>
           </div>
-          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
-            <div className="muted" style={{ fontSize: "0.84rem" }}>
+          <div className="domain-index-item">
+            <div className="muted domain-stat-label">
               {isBn ? "সম্পন্ন অনুশীলন" : "Practice entries"}
             </div>
-            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
+            <div className="domain-stat-value">
               {practiceLessonIds.length}
             </div>
           </div>

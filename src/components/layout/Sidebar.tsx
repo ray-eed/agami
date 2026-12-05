@@ -26,18 +26,15 @@ export const Sidebar: React.FC = () => {
     >
       <div>
         <div className="sidebar-top">
-          <NavLink to="/" className="brand-link" aria-label="Agami — Skills for Life">
-            <AgamiLogo size={34} />
-            {!sidebarCollapsed && (
-              <span className="brand-text">
-                <span className="brand-name">
-                  {isBn ? "আগামী" : "Agami"}{" "}
-                  <span style={{ fontWeight: 400, opacity: 0.72, fontSize: "0.84em" }}>
-                    {isBn ? "Agami" : "আগামী"}
-                  </span>
-                </span>
-                <span className="brand-tagline">{isBn ? "জীবনের জন্য দক্ষতা" : "Skills for Life"}</span>
-              </span>
+          <NavLink
+            to="/"
+            className="brand-link"
+            aria-label={isBn ? "আগামী — জীবনের জন্য দক্ষতা" : "Agami — Skills for Life"}
+          >
+            {sidebarCollapsed ? (
+              <AgamiLogo variant="symbol" height={24} />
+            ) : (
+              <AgamiLogo variant="horizontal" height={32} />
             )}
           </NavLink>
 

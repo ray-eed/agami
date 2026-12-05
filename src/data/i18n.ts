@@ -112,6 +112,11 @@ export const UI_COPY = {
         formatInteractive: "Interactive Lesson",
         formatPreview: "Guided Practice",
         reset: "Clear filters",
+        trigger: "Filters",
+        sheetTitle: "Filter lessons",
+        apply: "Apply",
+        resetAction: "Reset",
+        close: "Close filters",
       },
       pathsHeading: "Flagship learning paths",
       domainsHeading: "Browse by domain",
@@ -138,13 +143,13 @@ export const UI_COPY = {
       eyebrow: "AI Learning Companion (Prototype Demo)",
       title: "Ask Agami",
       subtitle:
-        "Explore questions, simplify ideas, practise skills, or try our prototype Speech Coach and Career Matcher.",
+        "Explore questions, simplify ideas, practise skills, or try our prototype Speech Coach and Career Counselor.",
       disclaimer:
         "Prototype notice: Responses in Ask Agami use transparent, pre-written topic logic — not a live external AI model. Agami never acts as a doctor, lawyer, or emergency dispatcher.",
       tabs: {
         companion: "Ask Agami Companion",
         speech: "Speech Coach (Prototype)",
-        career: "Career Matcher (Prototype)",
+        career: "Career Counselor (Prototype)",
       },
       modes: {
         Ask: { label: "Ask", desc: "Plain-language explanations with reliable context" },
@@ -296,6 +301,11 @@ export const UI_COPY = {
         formatInteractive: "ইন্টারঅ্যাক্টিভ পাঠ",
         formatPreview: "অনুশীলনভিত্তিক পাঠ",
         reset: "ফিল্টার মুছুন",
+        trigger: "ফিল্টার",
+        sheetTitle: "পাঠ ফিল্টার করুন",
+        apply: "প্রয়োগ করুন",
+        resetAction: "রিসেট",
+        close: "ফিল্টার বন্ধ করুন",
       },
       pathsHeading: "প্রস্তাবিত শেখার পথ",
       domainsHeading: "ক্ষেত্র অনুযায়ী দেখুন",
@@ -322,13 +332,13 @@ export const UI_COPY = {
       eyebrow: "এআই শেখার সহচর (প্রোটোটাইপ ডেমো)",
       title: "আগামীকে জিজ্ঞাসা করুন",
       subtitle:
-        "প্রশ্ন করুন, জটিল ধারণা সহজ করে বুঝুন, অনুশীলন করুন অথবা স্পিচ কোচ ও ক্যারিয়ার ম্যাচারের প্রোটোটাইপ দেখুন।",
+        "প্রশ্ন করুন, জটিল ধারণা সহজ করে বুঝুন, অনুশীলন করুন অথবা স্পিচ কোচ ও ক্যারিয়ার কাউন্সেলরের প্রোটোটাইপ দেখুন।",
       disclaimer:
         "প্রোটোটাইপ বার্তা: এই উত্তরগুলো প্রদর্শনের জন্য পূর্বলিখিত ও বিষয়ভিত্তিক যুক্তিতে তৈরি, কোনো লাইভ এআই সার্ভার নয়। আগামী কখনো চিকিৎসক, আইনজীবী বা জরুরি সেবার বিকল্প নয়।",
       tabs: {
         companion: "আগামী সহচর",
         speech: "স্পিচ কোচ (প্রোটোটাইপ)",
-        career: "ক্যারিয়ার ম্যাচিং (প্রোটোটাইপ)",
+        career: "ক্যারিয়ার কাউন্সেলর (প্রোটোটাইপ)",
       },
       modes: {
         Ask: { label: "Ask · জিজ্ঞাসা", desc: "সহজ ভাষায় নির্ভরযোগ্য উত্তর" },

@@ -281,9 +281,9 @@ const BUBBLE_SPECS: BubbleSpec[] = [
     breathFreq: 0.35,
     phase: 1.3,
     tier: "all",
-    stackedX: -0.34,
-    stackedY: 0.12,
-    stackedScale: 0.85,
+    stackedX: -0.74,
+    stackedY: 0.22,
+    stackedScale: 0.82,
   },
   {
     id: "bg-behind-rib-2",
@@ -302,9 +302,9 @@ const BUBBLE_SPECS: BubbleSpec[] = [
     breathFreq: 0.44,
     phase: 4.1,
     tier: "all",
-    stackedX: 0.38,
-    stackedY: -0.18,
-    stackedScale: 0.82,
+    stackedX: 0.72,
+    stackedY: -0.22,
+    stackedScale: 0.8,
   },
   {
     id: "bg-upper-right-1",
@@ -735,6 +735,13 @@ const BUBBLE_SPECS: BubbleSpec[] = [
   },
 ];
 
+const MOBILE_FLANK_BUBBLE_IDS = new Set([
+  "bg-behind-rib-1",
+  "bg-far-right-1",
+  "bg-behind-rib-2",
+  "bg-right-deep-low",
+]);
+
 export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
   theme,
   reducedMotion,
@@ -752,7 +759,11 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
 
   const activeSpecs = useMemo(() => {
     return BUBBLE_SPECS.filter((spec) => {
-      if (isMobile) return spec.tier === "all";
+      if (isMobile) {
+        // On mobile portrait/small screens, render only 4 subtle outer-flank background bubbles
+        // kept cleanly below headlines/inputs and away from center text.
+        return MOBILE_FLANK_BUBBLE_IDS.has(spec.id);
+      }
       if (isStacked) return spec.tier === "all" || spec.tier === "tablet";
       if (!isWideDesktop) return spec.tier === "all" || spec.tier === "tablet";
       return true;
@@ -811,7 +822,7 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
       spec.radius *
       2 *
       (dist / CAMERA_Z) *
-      (isStacked && spec.stackedScale ? spec.stackedScale : 1) *
+      (isMobile ? 0.68 : isStacked && spec.stackedScale ? spec.stackedScale : 1) *
       breathFactor;
     return { worldX, worldY, baseScale };
   };
@@ -823,13 +834,22 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
       const mat = materials[idx];
       if (!sprite || !mat) return;
 
-      const baseX = isStacked && spec.stackedX !== undefined ? spec.stackedX : spec.screenX;
-      const baseY = isStacked && spec.stackedY !== undefined ? spec.stackedY : spec.screenY;
+      const rawStackedX = spec.stackedX ?? spec.screenX;
+      const baseX = isMobile
+        ? Math.sign(rawStackedX || 1) * Math.max(0.74, Math.abs(rawStackedX))
+        : isStacked && spec.stackedX !== undefined
+        ? spec.stackedX
+        : spec.screenX;
+      const baseY = isMobile
+        ? (spec.stackedY ?? spec.screenY) * 0.52 - 0.34
+        : isStacked && spec.stackedY !== undefined
+        ? spec.stackedY
+        : spec.screenY;
       const { worldX, worldY, baseScale } = computeWorldTransform(spec, baseX, baseY, 1);
 
       sprite.position.set(worldX, worldY, spec.z);
       sprite.scale.set(baseScale, baseScale, 1);
-      mat.opacity = spec.opacity;
+      mat.opacity = spec.opacity * (isMobile ? 0.44 : isStacked ? 0.72 : 1);
     });
 
     if (reducedMotion) {
@@ -863,9 +883,11 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
       dt
     );
 
-    const px = smoothPointerRef.current.x;
-    const py = smoothPointerRef.current.y;
+    const px = isStacked ? 0 : smoothPointerRef.current.x;
+    const py = isStacked ? 0 : smoothPointerRef.current.y;
     const scrollP = smoothScrollRef.current;
+    const opacityScale = isMobile ? 0.44 : isStacked ? 0.72 : 1;
+    const driftSpeedScale = isMobile ? 0.65 : 1;
 
     for (let i = 0; i < activeSpecs.length; i++) {
       const spec = activeSpecs[i];
@@ -873,12 +895,21 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
       const mat = materials[i];
       if (!sprite || !mat) continue;
 
-      const baseX = isStacked && spec.stackedX !== undefined ? spec.stackedX : spec.screenX;
-      const baseY = isStacked && spec.stackedY !== undefined ? spec.stackedY : spec.screenY;
+      const rawStackedX = spec.stackedX ?? spec.screenX;
+      const baseX = isMobile
+        ? Math.sign(rawStackedX || 1) * Math.max(0.74, Math.abs(rawStackedX))
+        : isStacked && spec.stackedX !== undefined
+        ? spec.stackedX
+        : spec.screenX;
+      const baseY = isMobile
+        ? (spec.stackedY ?? spec.screenY) * 0.52 - 0.34
+        : isStacked && spec.stackedY !== undefined
+        ? spec.stackedY
+        : spec.screenY;
 
       // Seamless upward loop starting within full-visibility window at t=0
       const startOffset = 0.22 + (((spec.phase * 0.37) % 1 + 1) % 1) * 0.56;
-      const rawPhase = ((t * spec.speed + startOffset) % 1 + 1) % 1;
+      const rawPhase = ((t * spec.speed * driftSpeedScale + startOffset) % 1 + 1) % 1;
       const fadeIn = smoothstep(0.0, 0.15, rawPhase);
       const fadeOut = 1 - smoothstep(0.84, 1.0, rawPhase);
       const fadeEnvelope = fadeIn * fadeOut;
@@ -888,7 +919,8 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
       const parallaxY =
         spec.layer === "background" ? -0.008 : spec.layer === "midground" ? 0.018 : 0.045;
       const scrollLift =
-        spec.layer === "background" ? 0.05 : spec.layer === "midground" ? 0.12 : 0.22;
+        (spec.layer === "background" ? 0.05 : spec.layer === "midground" ? 0.12 : 0.22) *
+        (isStacked ? 0.28 : 1);
 
       const ndcX =
         baseX +
@@ -897,12 +929,12 @@ export const OceanBubblesLayer: React.FC<OceanBubblesLayerProps> = ({
       const ndcY =
         baseY + (rawPhase - 0.5) * spec.travelY + py * parallaxY + scrollP * scrollLift;
 
-      const breath = 1 + Math.sin(t * spec.breathFreq + spec.phase) * 0.038;
+      const breath = isMobile ? 1 : 1 + Math.sin(t * spec.breathFreq + spec.phase) * 0.038;
       const { worldX, worldY, baseScale } = computeWorldTransform(spec, ndcX, ndcY, breath);
 
       sprite.position.set(worldX, worldY, spec.z);
       sprite.scale.set(baseScale, baseScale, 1);
-      mat.opacity = spec.opacity * fadeEnvelope;
+      mat.opacity = spec.opacity * opacityScale * fadeEnvelope;
     }
   });
 

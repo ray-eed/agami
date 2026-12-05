@@ -45,6 +45,12 @@ export const HomePage: React.FC = () => {
         to: "/ask?tab=speech",
       },
       {
+        id: "tool-career",
+        label: isBn ? "ক্যারিয়ার কাউন্সেলর: পথ ও দক্ষতা নির্দেশিকা" : "Career Counselor: Interests & Career Guidance",
+        meta: "Ask Agami",
+        to: "/ask?tab=career",
+      },
+      {
         id: "tool-academic",
         label: isBn ? "একাডেমিক এক্সপ্লোরার: বিষয় ও পথ অন্বেষণ" : "Academic Explorer: Study & Career Paths",
         meta: "Ask Agami",
@@ -453,8 +459,8 @@ export const HomePage: React.FC = () => {
           </h2>
           <p className="muted" style={{ maxWidth: "56ch", marginInline: "auto" }}>
             {isBn
-              ? "সহজ ব্যাখ্যা, বক্তব্যের কাঠামো অনুশীলন, ক্যারিয়ার ম্যাচিং এবং একাডেমিক এক্সপ্লোরার — প্রতিটি টুল আলাদা শান্ত কর্মক্ষেত্রে খোলে।"
-              : "From plain-language explanations to Speech Coach, Career Matcher, and Academic Explorer — each tool opens in its own quiet prototype workspace."}
+              ? "সহজ ব্যাখ্যা, বক্তব্যের কাঠামো অনুশীলন, ক্যারিয়ার কাউন্সেলর এবং একাডেমিক এক্সপ্লোরার — প্রতিটি টুল আলাদা শান্ত কর্মক্ষেত্রে খোলে।"
+              : "From plain-language explanations to Speech Coach, Career Counselor, and Academic Explorer — each tool opens in its own quiet prototype workspace."}
           </p>
 
           <form className="ask-preview-form" onSubmit={handleAskPreviewSubmit}>
@@ -497,8 +503,8 @@ export const HomePage: React.FC = () => {
               {
                 tab: "career",
                 icon: "career" as const,
-                title: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher",
-                tag: isBn ? "আগ্রহ ও দক্ষতা" : "Skills & direction",
+                title: isBn ? "ক্যারিয়ার কাউন্সেলর" : "Career Counselor",
+                tag: isBn ? "পথ ও দক্ষতা" : "Pathways & skills",
               },
               {
                 tab: "academic",

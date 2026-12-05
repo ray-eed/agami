@@ -19,8 +19,8 @@ export const GuidedTour: React.FC = () => {
           body: "উপরের হেডার থেকে যেকোনো সময় বাংলা ও ইংরেজি পরিবর্তন করুন এবং 'পড়া ও সুবিধা' বাটন থেকে জুম, লেখার আকার, লাইনের দূরত্ব ও লিংক হাইলাইট নিয়ন্ত্রণ করুন।",
         },
         {
-          title: "৩. স্পিচ কোচ ও একাডেমিক এক্সপ্লোরার",
-          body: "আগামী অংশে গিয়ে ইথোস/পাথোস/লোগোস শিখুন, আত্মবিশ্বাস-ভিত্তিক ক্যারিয়ার ম্যাচার ব্যবহার করুন এবং একাডেমিক এক্সপ্লোরারে বিষয়, পটভূমি ও শিক্ষার পথ অন্বেষণ করুন।",
+          title: "৩. স্পিচ কোচ, ক্যারিয়ার কাউন্সেলর ও একাডেমিক এক্সপ্লোরার",
+          body: "আগামী অংশে গিয়ে ইথোস/পাথোস/লোগোস শিখুন, আত্মবিশ্বাস-সচেতন ক্যারিয়ার কাউন্সেলরে আপনার আগ্রহ, শক্তি ও সম্ভাব্য পেশাগত দিক অন্বেষণ করুন এবং একাডেমিক এক্সপ্লোরারে বিষয় ও শিক্ষার পথ দেখুন।",
         },
         {
           title: "৪. ডেমো প্রোফাইল ও অগ্রগতি সংরক্ষণ",
@@ -37,8 +37,8 @@ export const GuidedTour: React.FC = () => {
           body: "Switch between Bangla and English from the top header, and use the Reading button for App Zoom, Text Size, Line Height, High Contrast, and Highlight Links.",
         },
         {
-          title: "3. Speech Coach & Academic Explorer",
-          body: "Inside Ask Agami, practise ethos/pathos/logos, run confidence-aware career exploration, and browse academic areas, related subjects, and study pathways in Academic Explorer.",
+          title: "3. Speech Coach, Career Counselor & Explorer",
+          body: "Inside Ask Agami, practise ethos/pathos/logos, explore your interests, strengths, and career pathways in Career Counselor (Prototype), and browse academic areas and study pathways in Academic Explorer.",
         },
         {
           title: "4. Top-Right Avatar & Demo Profile",

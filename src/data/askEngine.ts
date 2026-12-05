@@ -182,8 +182,8 @@ export function generateDemoReply(
     if (isCareer) {
       return {
         text: isBn
-          ? "[ডেমো দিকনির্দেশনা] প্রথমে 'ক্যারিয়ার অন্বেষণ: আপনার আগ্রহ ও শক্তির মানচিত্র' পাঠটি পড়ুন, তারপর উপরের 'ক্যারিয়ার ম্যাচিং' ট্যাবে গিয়ে আপনার আগ্রহ ও মূল্যবোধ নির্বাচন করে একটি প্রাথমিক রোডম্যাপ দেখে নিন।"
-          : "[Demo — Guide] Start with the lesson 'Career Discovery: Mapping Your Interests', complete the 3-lens reflection, and then try the Career Matcher tab above to see suggested skill gaps and starter steps.",
+          ? "[ডেমো দিকনির্দেশনা] প্রথমে 'ক্যারিয়ার অন্বেষণ: আপনার আগ্রহ ও শক্তির মানচিত্র' পাঠটি পড়ুন, তারপর উপরের 'ক্যারিয়ার কাউন্সেলর' ট্যাবে গিয়ে আপনার আগ্রহ, শক্তি ও মূল্যবোধের ভিত্তিতে সম্ভাব্য পেশাগত পথ ও পরবর্তী পদক্ষেপ দেখে নিন।"
+          : "[Demo — Guide] Start with the lesson 'Career Discovery: Mapping Your Interests', complete the 3-lens reflection, and then try the Career Counselor tab above to explore potential pathways, relevant skills, and starter steps.",
       };
     }
     if (isFirstAid) {
@@ -225,8 +225,8 @@ export function generateDemoReply(
   if (isCareer) {
     return {
       text: isBn
-        ? "[ডেমো উত্তর — Ask] শুরুতে একটিমাত্র চাকরির নাম খোঁজার বদলে ৩টি বিষয় লিখুন: কী করতে ভালো লাগে, কোন কাজে অন্যরা আপনার সাহায্য চায় এবং কেমন প্রভাব রাখতে চান। এরপর 'ক্যারিয়ার অন্বেষণ' পাঠ ও ক্যারিয়ার ম্যাচার প্রোটোটাইপ ব্যবহার করুন।"
-        : "[Demo — Ask] Instead of forcing a single job title right away, start by listing what pulls your curiosity, what people ask your help with, and what kind of impact matters to you. Then test ideas in the Career Discovery lesson and Career Matcher tab.",
+        ? "[ডেমো উত্তর — Ask] শুরুতে একটিমাত্র চাকরির নাম খোঁজার বদলে ৩টি বিষয় লিখুন: কী করতে ভালো লাগে, কোন কাজে অন্যরা আপনার সাহায্য চায় এবং কেমন প্রভাব রাখতে চান। এরপর 'ক্যারিয়ার অন্বেষণ' পাঠ ও ক্যারিয়ার কাউন্সেলর প্রোটোটাইপ ব্যবহার করুন।"
+        : "[Demo — Ask] Instead of forcing a single job title right away, start by listing what pulls your curiosity, what people ask your help with, and what kind of impact matters to you. Then explore ideas in the Career Discovery lesson and Career Counselor tab.",
     };
   }
 

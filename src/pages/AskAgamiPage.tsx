@@ -88,10 +88,10 @@ export const AskAgamiPage: React.FC = () => {
       id: "career",
       icon: "career",
       motif: "blue-drop",
-      title: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher",
+      title: isBn ? "ক্যারিয়ার কাউন্সেলর" : "Career Counselor",
       desc: isBn
-        ? "আগ্রহ ও আত্মবিশ্বাস অনুযায়ী সম্ভাব্য ক্ষেত্র ও প্রাথমিক পাঠের পরামর্শ দেখুন।"
-        : "Explore career areas based on curiosity and confidence, with starter lessons.",
+        ? "আপনার আগ্রহ ও শক্তি অনুযায়ী সম্ভাব্য ক্যারিয়ারের পথ, প্রয়োজনীয় দক্ষতা, শিক্ষাগত দিক ও পরবর্তী ধাপগুলো নিয়ে নির্দেশিত অন্বেষণ।"
+        : "Guided exploration of your interests, strengths, relevant skills, academic or career pathways, and realistic next steps.",
     },
     {
       id: "academic",
@@ -121,7 +121,7 @@ export const AskAgamiPage: React.FC = () => {
                 <span>{t.eyebrow}</span>
               </p>
               <h1>{isBn ? "আজ আপনি কী শিখতে বা নিয়ে কাজ করতে চান?" : "What would you like to learn or work on today?"}</h1>
-              <p className="muted" style={{ fontSize: "1.03rem", marginBottom: 22 }}>
+              <p className="muted workspace-lead workspace-lead--lg">
                 {t.subtitle}
               </p>
 
@@ -160,7 +160,7 @@ export const AskAgamiPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-5)" }}>
+            <div className="ask-landing-workspaces">
               <p className="eyebrow" style={{ marginBottom: 10 }}>
                 {isBn ? "অথবা একটি নির্দিষ্ট কর্মক্ষেত্র বেছে নিন" : "Or open a dedicated workspace"}
               </p>
@@ -178,10 +178,10 @@ export const AskAgamiPage: React.FC = () => {
                     </span>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
-                        <strong style={{ fontSize: "1.02rem" }}>{tool.title}</strong>
+                        <strong className="ask-tool-choice__title">{tool.title}</strong>
                         <ArrowRightIcon size={15} />
                       </div>
-                      <p className="muted" style={{ fontSize: "0.87rem", margin: 0 }}>
+                      <p className="muted ask-tool-choice__desc">
                         {tool.desc}
                       </p>
                     </div>
@@ -190,7 +190,7 @@ export const AskAgamiPage: React.FC = () => {
               </div>
             </div>
 
-            <p className="muted" style={{ fontSize: "0.82rem", marginTop: "var(--space-5)", textAlign: "center" }}>
+            <p className="muted ask-landing-disclaimer">
               {t.disclaimer}
             </p>
           </div>

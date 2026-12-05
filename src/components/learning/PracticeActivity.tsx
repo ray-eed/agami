@@ -120,7 +120,7 @@ export const PracticeActivity: React.FC<PracticeActivityProps> = ({ lessonId, sp
           {spec.companionTool === "career" && (
             <Link to="/ask?tab=career" className="btn btn--secondary btn--sm">
               <SparkIcon size={15} />
-              <span>{isBn ? "ক্যারিয়ার ম্যাচার ব্যবহার করুন" : "Open Career Matcher"}</span>
+              <span>{isBn ? "ক্যারিয়ার কাউন্সেলর খুলুন" : "Open Career Counselor"}</span>
             </Link>
           )}
 

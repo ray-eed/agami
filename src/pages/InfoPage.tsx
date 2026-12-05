@@ -43,13 +43,13 @@ export const InfoPage: React.FC = () => {
             "স্থানীয় অগ্রগতি সংরক্ষণ: এই স্ট্যাটিক ফ্রন্টএন্ড প্রোটোটাইপে আপনার পাঠের অগ্রগতি, কুইজের স্কোর, অনুশীলন নোট ও সেটিংস কেবল আপনার ব্রাউজারের লোকাল স্টোরেজে (localStorage) সংরক্ষিত থাকে — আগামীর কোনো নিজস্ব সার্ভারে পাঠানো হয় না।",
             "মাইক্রোফোন ও ভয়েস ইনপুট (Speech-to-Text): ভয়েস ইনপুট বোতামে ক্লিক করলেই কেবল ব্রাউজার মাইক্রোফোনের অনুমতি চায়। ব্রাউজারভেদে স্পিচ রেকগনিশন ফিচার অডিওকে আপনার ব্রাউজার বা অপারেটিং সিস্টেম নির্ধারিত স্পিচ সার্ভিসে প্রক্রিয়াকরণ করতে পারে — তবে আগামী নিজে কোনো অডিও রেকর্ডিং সংরক্ষণ বা সংগ্রহ করে না।",
             "টেক্সট-টু-স্পিচ (Audio Playback): 'শুনুন' বাটনের অডিও আপনার ব্রাউজার ও ডিভাইসে ইনস্টল থাকা স্থানীয় ভয়েসের মাধ্যমে তৈরি হয়।",
-            "প্রোটোটাইপ সীমাবদ্ধতা: 'আগামীকে জিজ্ঞাসা', 'ক্যারিয়ার ম্যাচার' এবং 'স্পিচ কোচ' স্থানীয় নিয়মভিত্তিক ডেমো যুক্তিতে কাজ করে। স্পিচ কোচ কেবল লিখিত বা ট্রান্সক্রাইব করা টেক্সটের কাঠামো দেখে — এটি কাঁচা অডিও বা উচ্চারণ মূল্যায়ন করে না এবং কোনো চিকিৎসা, আইনি বা জরুরি সেবার বিকল্প নয়।",
+            "প্রোটোটাইপ সীমাবদ্ধতা: 'আগামীকে জিজ্ঞাসা', 'ক্যারিয়ার কাউন্সেলর' এবং 'স্পিচ কোচ' স্থানীয় নিয়মভিত্তিক ডেমো যুক্তিতে কাজ করে — এটি কোনো মানব কাউন্সেলর নয়। স্পিচ কোচ কেবল লিখিত বা ট্রান্সক্রাইব করা টেক্সটের কাঠামো দেখে এবং আগামী কোনো চিকিৎসা, আইনি, পেশাগত বা জরুরি সেবার বিকল্প নয়।",
           ]
         : [
             "Local storage only: This static frontend prototype stores your lesson progress, saved items, practice notes, demo profile, and preferences strictly in your browser's localStorage. Agami does not operate a backend server or collect personal accounts.",
             "Microphone & Speech-to-Text: Microphone permission is requested only when you click the Voice Input button. Depending on your browser vendor, browser SpeechRecognition may process spoken audio through a browser or platform speech service — Agami itself does not record, store, or transmit your audio.",
             "Text-to-Speech output: Read-aloud playback is generated locally by your browser's native speechSynthesis engine using voices available on your device.",
-            "Prototype scope: Ask Agami, Career Matcher, and Speech Coach operate on transparent client-side prototype logic. Speech Coach evaluates written or transcribed drafts only — it does not assess raw audio pronunciation or vocal delivery, and never replaces qualified medical, legal, or career professionals.",
+            "Prototype scope: Ask Agami, Career Counselor, and Speech Coach operate on transparent client-side prototype logic rather than live human advisers. Speech Coach evaluates written or transcribed drafts only — it does not assess raw audio pronunciation or vocal delivery, and never replaces qualified medical, legal, or human career professionals.",
           ],
     },
     contact: {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Section } from "../components/layout/Section";
@@ -7,6 +7,11 @@ import { ArrowRightIcon } from "../components/icons/DomainIcons";
 export const UserGuidePage: React.FC = () => {
   const { state, setTourOpen } = useApp();
   const isBn = state.prefs.lang === "bn";
+  const [expandedTopics, setExpandedTopics] = useState<Record<number, boolean>>({ 0: true });
+
+  const toggleTopic = (idx: number) => {
+    setExpandedTopics((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   const topics = isBn
     ? [
@@ -53,10 +58,10 @@ export const UserGuidePage: React.FC = () => {
           cta: "স্পিচ কোচ খুলুন",
         },
         {
-          title: "৮. ক্যারিয়ার ম্যাচার ও একাডেমিক এক্সপ্লোরার",
-          body: "আপনার আত্মবিশ্বাস ও আগ্রহ অনুযায়ী ক্যারিয়ার ম্যাচার ব্যবহার করুন এবং বিজ্ঞান, ব্যবসায় শিক্ষা, মানবিক ও সৃজনশীল পটভূমির সাথে যুক্ত বিষয় ও শিক্ষার পথ অন্বেষণ করুন।",
-          link: "/ask?tab=academic",
-          cta: "একাডেমিক এক্সপ্লোরার খুলুন",
+          title: "৮. ক্যারিয়ার কাউন্সেলর ও একাডেমিক এক্সপ্লোরার",
+          body: "আপনার আগ্রহ, শক্তি ও আত্মবিশ্বাস অনুযায়ী প্রোটোটাইপ ক্যারিয়ার কাউন্সেলর ব্যবহার করে সম্ভাব্য পেশাগত দিক, প্রয়োজনীয় দক্ষতা ও পরবর্তী পদক্ষেপ জানুন এবং বিজ্ঞান, ব্যবসায় শিক্ষা, মানবিক ও সৃজনশীল পটভূমির সাথে যুক্ত বিষয় ও শিক্ষার পথ অন্বেষণ করুন।",
+          link: "/ask?tab=career",
+          cta: "ক্যারিয়ার কাউন্সেলর খুলুন",
         },
         {
           title: "৯. ভাষা, ভয়েস ও থিম পছন্দ",
@@ -121,10 +126,10 @@ export const UserGuidePage: React.FC = () => {
           cta: "Open Speech Coach",
         },
         {
-          title: "8. Career Matcher & Academic Explorer",
-          body: "Explore confidence-aware career suggestions and browse academic areas, related subjects, and study pathways across Science, Business Studies, Humanities, and Creative interests.",
-          link: "/ask?tab=academic",
-          cta: "Open Academic Explorer",
+          title: "8. Career Counselor & Academic Explorer",
+          body: "Use Career Counselor (Prototype) to explore your interests, strengths, relevant skills, and potential career directions, and browse study pathways across Science, Business Studies, Humanities, and Creative interests.",
+          link: "/ask?tab=career",
+          cta: "Open Career Counselor",
         },
         {
           title: "9. Language, voice & theme preferences",
@@ -154,7 +159,7 @@ export const UserGuidePage: React.FC = () => {
           <span>{isBn ? "সহায়তা ও পরিচিতি" : "Help & Onboarding"}</span>
         </p>
         <h1>{isBn ? "আগামী ব্যবহার নির্দেশিকা" : "Agami User Guide"}</h1>
-        <p className="muted" style={{ maxWidth: "62ch", marginBottom: 18 }}>
+        <p className="muted workspace-lead" style={{ maxWidth: "62ch", marginBottom: 18 }}>
           {isBn
             ? "নতুন শিক্ষার্থীদের জন্য সহজ বাংলায় আগামীর প্রতিটি সুবিধার নির্দেশনা। চাইলে যেকোনো সময় গাইডেড ট্যুর পুনরায় চালু করতে পারেন।"
             : "A plain-language walkthrough of every Agami feature. You can also launch or restart the interactive guided tour anytime."}
@@ -166,23 +171,66 @@ export const UserGuidePage: React.FC = () => {
       </Section>
 
       <Section compact ariaLabel="Guide topics">
-        <div className="grid-2">
-          {topics.map((item) => (
-            <div key={item.title} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
-              <div>
-                <h3 style={{ marginBottom: 8 }}>{item.title}</h3>
-                <p className="muted" style={{ fontSize: "0.93rem", marginBottom: 0 }}>
-                  {item.body}
-                </p>
+        <div className="guide-mobile-toolbar">
+          <span className="muted" style={{ fontSize: "0.84rem", fontWeight: 600 }}>
+            {isBn ? "১১টি নির্দেশিকা ধাপ" : "11 guide sections"}
+          </span>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() =>
+                setExpandedTopics(Object.fromEntries(topics.map((_, idx) => [idx, true])))
+              }
+            >
+              {isBn ? "সব খুলুন" : "Expand all"}
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => setExpandedTopics({})}
+            >
+              {isBn ? "সব গুটিয়ে রাখুন" : "Collapse all"}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid-2 guide-topics-grid">
+          {topics.map((item, idx) => {
+            const isOpen = Boolean(expandedTopics[idx]);
+            return (
+              <div
+                key={item.title}
+                className={`card guide-topic-card ${isOpen ? "is-open" : ""}`}
+              >
+                <button
+                  type="button"
+                  className="guide-topic-trigger"
+                  aria-expanded={isOpen}
+                  aria-controls={`guide-topic-body-${idx}`}
+                  onClick={() => toggleTopic(idx)}
+                >
+                  <h3>{item.title}</h3>
+                  <span className="guide-topic-chevron" aria-hidden="true">
+                    {isOpen ? "−" : "+"}
+                  </span>
+                </button>
+                <h3 className="guide-topic-desktop-title">{item.title}</h3>
+
+                <div id={`guide-topic-body-${idx}`} className="guide-topic-body">
+                  <p className="muted" style={{ fontSize: "0.93rem", marginBottom: 14 }}>
+                    {item.body}
+                  </p>
+                  <div>
+                    <Link to={item.link} className="btn btn--secondary btn--sm">
+                      <span>{item.cta}</span>
+                      <ArrowRightIcon size={14} />
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <div>
-                <Link to={item.link} className="btn btn--secondary btn--sm">
-                  <span>{item.cta}</span>
-                  <ArrowRightIcon size={14} />
-                </Link>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Section>
     </>

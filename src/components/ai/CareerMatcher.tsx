@@ -51,13 +51,13 @@ export const CareerMatcher: React.FC = () => {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <div>
             <span className="badge badge--gold" style={{ marginBottom: 8 }}>
-              {isBn ? "ধাপে ধাপে অন্বেষণ (প্রোটোটাইপ)" : "Step-by-step Explorer (Prototype)"}
+              {isBn ? "ধাপে ধাপে নির্দেশিকা (প্রোটোটাইপ)" : "Step-by-step Guidance (Prototype)"}
             </span>
-            <h2 style={{ marginBottom: 4 }}>{isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher"}</h2>
+            <h2 style={{ marginBottom: 4 }}>{isBn ? "ক্যারিয়ার কাউন্সেলর" : "Career Counselor"}</h2>
             <p className="muted" style={{ fontSize: "0.9rem", marginBottom: 0 }}>
               {isBn
-                ? "যেকোনো প্রশ্ন এড়িয়ে যেতে পারেন বা উত্তর পরিবর্তন করতে পারেন। আত্মবিশ্বাস কম থাকা মানে পথ বন্ধ হওয়া নয়।"
-                : "Skip any question or change answers anytime. Lower confidence today never excludes you from exploring a field."}
+                ? "আপনার আগ্রহ, শক্তি, একাডেমিক ও পেশাগত দিক এবং পরবর্তী ব্যবহারিক পদক্ষেপগুলো অন্বেষণ করুন। এটি একটি নির্দেশনামূলক প্রোটোটাইপ — আত্মবিশ্বাস কম থাকা মানে কোনো পথ বন্ধ হওয়া নয়।"
+                : "Explore your interests, strengths, academic or career pathways, and realistic next steps at your own pace. Prototype guidance — lower confidence today never excludes you from a field."}
             </p>
           </div>
           <div className="pill-toggle-group">

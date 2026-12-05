@@ -373,9 +373,9 @@ export const LESSONS: LessonItem[] = [
     },
     practice: {
       prompt:
-        "Jot down 2 activities you lose track of time doing, 2 things friends ask your help with, and 1 impact you want your work to make. Then try the prototype Career Matcher.",
+        "Jot down 2 activities you lose track of time doing, 2 things friends ask your help with, and 1 impact you want your work to make. Then try the prototype Career Counselor.",
       promptBn:
-        "এমন ২টি কাজের নাম লিখুন যা করতে গিয়ে সময় ভুলে যান, ২টি বিষয় যাতে বন্ধুরা আপনার সাহায্য নেয়, এবং আপনার কাজের মাধ্যমে কী ধরনের প্রভাব রাখতে চান তা লিখুন।",
+        "এমন ২টি কাজের নাম লিখুন যা করতে গিয়ে সময় ভুলে যান, ২টি বিষয় যাতে বন্ধুরা আপনার সাহায্য নেয়, এবং আপনার কাজের মাধ্যমে কী ধরনের প্রভাব রাখতে চান তা লিখুন। এরপর 'ক্যারিয়ার কাউন্সেলর' প্রোটোটাইপ ব্যবহার করে সম্ভাব্য দিকগুলো দেখুন।",
       placeholder: "Activities I enjoy: ...\nWhat people ask me for: ...\nImpact I value: ...",
       placeholderBn: "পছন্দের কাজ: ...\nমানুষ যে বিষয়ে সাহায্য চায়: ...\nপছন্দের প্রভাব: ...",
       checklist: [
@@ -409,8 +409,8 @@ export const LESSONS: LessonItem[] = [
         explainBn: "আগ্রহ, দক্ষতা ও মূল্যবোধের সমন্বয় একটি বাস্তবসম্মত প্রাথমিক দিকনির্দেশনা দেয়।",
       },
       {
-        q: "How should you treat a career-matcher suggestion?",
-        qBn: "ক্যারিয়ার ম্যাচারের পরামর্শকে কীভাবে দেখা উচিত?",
+        q: "How should you treat a Career Counselor suggestion?",
+        qBn: "ক্যারিয়ার কাউন্সেলরের পরামর্শকে কীভাবে দেখা উচিত?",
         opts: [
           "As a fixed verdict you must follow",
           "As a starting prompt for deeper research and skill building",
