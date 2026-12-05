@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
+import { SUGGESTED_PROMPTS } from "../data/askEngine";
 import { UI_COPY } from "../data/i18n";
 import { getLessonById } from "../data/lessons";
 import { Section } from "../components/layout/Section";
@@ -8,8 +9,11 @@ import { AskChat } from "../components/ai/AskChat";
 import { SpeechCoach } from "../components/ai/SpeechCoach";
 import { CareerMatcher } from "../components/ai/CareerMatcher";
 import { SscHscExplorer } from "../components/ai/SscHscExplorer";
+import { ArrowLeftIcon, ArrowRightIcon, NavIcon, NavRouteKey, SparkIcon } from "../components/icons/DomainIcons";
 
 type AskTab = "companion" | "speech" | "career" | "ssc-hsc";
+
+const VALID_TABS: AskTab[] = ["companion", "speech", "career", "ssc-hsc"];
 
 export const AskAgamiPage: React.FC = () => {
   const { state } = useApp();
@@ -17,75 +21,212 @@ export const AskAgamiPage: React.FC = () => {
   const isBn = lang === "bn";
   const t = UI_COPY[lang].ask;
   const [searchParams, setSearchParams] = useSearchParams();
+  const [landingInput, setLandingInput] = useState("");
 
   const paramTab = searchParams.get("tab") as AskTab | null;
-  const [activeTab, setActiveTab] = useState<AskTab>(
-    paramTab && ["companion", "speech", "career", "ssc-hsc"].includes(paramTab) ? paramTab : "companion"
-  );
-
-  useEffect(() => {
-    const nextTab = searchParams.get("tab") as AskTab | null;
-    if (nextTab && ["companion", "speech", "career", "ssc-hsc"].includes(nextTab)) {
-      setActiveTab(nextTab);
-    } else if (!nextTab) {
-      setActiveTab("companion");
-    }
-  }, [searchParams]);
-
   const lessonId = searchParams.get("lesson") || "";
+  const queryParam = searchParams.get("q") || "";
   const lesson = lessonId ? getLessonById(lessonId) : undefined;
 
-  const switchTab = (tab: AskTab) => {
-    setActiveTab(tab);
-    const next = new URLSearchParams(searchParams);
+  const activeTab: AskTab | null =
+    paramTab && VALID_TABS.includes(paramTab)
+      ? paramTab
+      : lessonId || queryParam
+      ? "companion"
+      : null;
+
+  const openWorkspace = (tab: AskTab, initialQuestion?: string) => {
+    const next = new URLSearchParams();
     next.set("tab", tab);
-    setSearchParams(next, { replace: true });
+    if (lessonId) next.set("lesson", lessonId);
+    if (initialQuestion?.trim()) next.set("q", initialQuestion.trim());
+    setSearchParams(next);
   };
 
-  const tabLabels: Record<AskTab, string> = {
-    companion: isBn ? "জিজ্ঞাসা ও ব্যাখ্যা" : "Ask & Explain",
-    speech: isBn ? "স্পিচ কোচ" : "Speech Coach",
-    career: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher",
-    "ssc-hsc": isBn ? "SSC/HSC ক্যারিয়ার" : "SSC/HSC Career Explorer",
+  const returnToLanding = () => {
+    setLandingInput("");
+    setSearchParams({});
   };
 
+  const handleLandingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    openWorkspace("companion", landingInput);
+  };
+
+  const tools: {
+    id: AskTab;
+    icon: NavRouteKey;
+    title: string;
+    desc: string;
+  }[] = [
+    {
+      id: "companion",
+      icon: "ask",
+      title: isBn ? "জিজ্ঞাসা ও ব্যাখ্যা" : "Ask & Explain",
+      desc: isBn
+        ? "সহজ ভাষায় উত্তর, দৈনন্দিন উদাহরণ, অনুশীলন এবং পাঠভিত্তিক সহায়তা।"
+        : "Plain-language explanations, everyday analogies, mini-drills, and lesson guidance.",
+    },
+    {
+      id: "speech",
+      icon: "speech",
+      title: isBn ? "স্পিচ কোচ" : "Speech Coach",
+      desc: isBn
+        ? "ইথোস, পাথোস, লোগোস ও কাঠামো শিখুন এবং আপনার বক্তব্যের খসড়া যাচাই করুন।"
+        : "Learn rhetorical structure, generate a timed outline, and review your written speech draft.",
+    },
+    {
+      id: "career",
+      icon: "career",
+      title: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher",
+      desc: isBn
+        ? "আগ্রহ ও আত্মবিশ্বাস অনুযায়ী সম্ভাব্য ক্ষেত্র ও প্রাথমিক পাঠের পরামর্শ দেখুন।"
+        : "Explore career areas based on curiosity and confidence, with starter lessons.",
+    },
+    {
+      id: "ssc-hsc",
+      icon: "explore",
+      title: isBn ? "SSC/HSC খাত অন্বেষণ" : "SSC/HSC Explorer",
+      desc: isBn
+        ? "বাংলাদেশের বিজ্ঞান, ব্যবসায়, মানবিক ও সৃজনশীল আগ্রহ অনুযায়ী উচ্চশিক্ষা ও পেশার খাত।"
+        : "Browse Bangladesh study groups and cross-disciplinary career sectors.",
+    },
+  ];
+
+  // Calm Landing State: 1 central question + 4 focused choices
+  if (!activeTab) {
+    return (
+      <>
+        <Section variant="white" ariaLabel={t.title}>
+          <div className="ask-landing">
+            <div className="ask-landing__center">
+              <p className="eyebrow eyebrow--accent" style={{ justifyContent: "center" }}>
+                <span className="eyebrow-dot eyebrow-dot--lilac" aria-hidden="true" />
+                <span>{t.eyebrow}</span>
+              </p>
+              <h1>{isBn ? "আজ আপনি কী শিখতে বা নিয়ে কাজ করতে চান?" : "What would you like to learn or work on today?"}</h1>
+              <p className="muted" style={{ fontSize: "1.03rem", marginBottom: 22 }}>
+                {t.subtitle}
+              </p>
+
+              <form onSubmit={handleLandingSubmit} style={{ maxWidth: 640, marginInline: "auto" }}>
+                <div className="search-bar">
+                  <span className="search-bar__icon" style={{ color: "var(--cosmic-lilac)" }}>
+                    <SparkIcon size={18} />
+                  </span>
+                  <input
+                    type="text"
+                    className="search-bar__input"
+                    value={landingInput}
+                    onChange={(e) => setLandingInput(e.target.value)}
+                    placeholder={t.inputPlaceholder}
+                    aria-label={t.inputPlaceholder}
+                  />
+                  <button type="submit" className="btn btn--primary btn--sm">
+                    <span>{isBn ? "শুরু করুন" : "Ask Agami"}</span>
+                    <ArrowRightIcon size={14} />
+                  </button>
+                </div>
+              </form>
+
+              <div className="hero-prompts" style={{ justifyContent: "center", marginTop: 14 }}>
+                <span className="hero-prompts__label">{isBn ? "নমুনা প্রশ্ন:" : "Try asking:"}</span>
+                {SUGGESTED_PROMPTS.slice(0, 3).map((item) => (
+                  <button
+                    key={item.en}
+                    type="button"
+                    className="chip-btn"
+                    onClick={() => openWorkspace("companion", isBn ? item.bn : item.en)}
+                  >
+                    {isBn ? item.bn : item.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-5)" }}>
+              <p className="eyebrow" style={{ marginBottom: 10 }}>
+                {isBn ? "অথবা একটি নির্দিষ্ট কর্মক্ষেত্র বেছে নিন" : "Or open a dedicated workspace"}
+              </p>
+              <div className="ask-tool-grid">
+                {tools.map((tool) => (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    className="ask-tool-choice"
+                    onClick={() => openWorkspace(tool.id)}
+                  >
+                    <span className="ask-tool-choice__icon">
+                      <NavIcon route={tool.icon} size={20} />
+                    </span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
+                        <strong style={{ fontSize: "1.02rem" }}>{tool.title}</strong>
+                        <ArrowRightIcon size={15} />
+                      </div>
+                      <p className="muted" style={{ fontSize: "0.87rem", margin: 0 }}>
+                        {tool.desc}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <p className="muted" style={{ fontSize: "0.82rem", marginTop: "var(--space-5)", textAlign: "center" }}>
+              {t.disclaimer}
+            </p>
+          </div>
+        </Section>
+      </>
+    );
+  }
+
+  const activeToolMeta = tools.find((tool) => tool.id === activeTab) || tools[0];
+
+  // Dedicated Focused Workspace
   return (
     <>
-      <Section variant="surface" compact ariaLabel={t.title}>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 16 }}>
+      <Section variant="white" compact ariaLabel={activeToolMeta.title}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
           <div>
-            <span className="badge badge--lilac" style={{ marginBottom: 10 }}>
-              {t.eyebrow}
-            </span>
-            <h1 style={{ marginBottom: 6 }}>{t.title}</h1>
-            <p className="muted" style={{ maxWidth: "58ch", marginBottom: 0 }}>
-              {t.subtitle}
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={returnToLanding}
+              style={{ marginBottom: 10 }}
+            >
+              <ArrowLeftIcon size={14} />
+              <span>{isBn ? "সব টুল দেখুন" : "All Ask Agami tools"}</span>
+            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <h1 style={{ fontSize: "clamp(1.45rem, 2.2vw, 1.9rem)", margin: 0 }}>{activeToolMeta.title}</h1>
+              <span className="badge badge--lilac">{isBn ? "প্রোটোটাইপ ডেমো" : "Prototype Demo"}</span>
+            </div>
+            <p className="muted" style={{ fontSize: "0.9rem", maxWidth: "60ch", marginTop: 4, marginBottom: 0 }}>
+              {activeToolMeta.desc}
             </p>
           </div>
 
           <div className="ask-tool-switcher" role="tablist" aria-label={isBn ? "আগামী এআই টুলসমূহ" : "Ask Agami tools"}>
-            {(["companion", "speech", "career", "ssc-hsc"] as AskTab[]).map((tabKey) => (
+            {tools.map((tool) => (
               <button
-                key={tabKey}
+                key={tool.id}
                 type="button"
                 role="tab"
-                aria-selected={activeTab === tabKey}
-                className={`ask-tool-btn ${activeTab === tabKey ? "is-active" : ""}`}
-                onClick={() => switchTab(tabKey)}
+                aria-selected={activeTab === tool.id}
+                className={`ask-tool-btn ${activeTab === tool.id ? "is-active" : ""}`}
+                onClick={() => openWorkspace(tool.id)}
               >
-                {tabLabels[tabKey]}
+                {tool.title}
               </button>
             ))}
           </div>
         </div>
-
-        <p className="muted" style={{ fontSize: "0.84rem", marginTop: 14, marginBottom: 0, maxWidth: "78ch" }}>
-          {t.disclaimer}
-        </p>
       </Section>
 
       <Section compact ariaLabel="Active AI tool workspace">
-        {activeTab === "companion" && <AskChat lesson={lesson} />}
+        {activeTab === "companion" && <AskChat lesson={lesson} initialQuery={queryParam} />}
         {activeTab === "speech" && <SpeechCoach />}
         {activeTab === "career" && <CareerMatcher />}
         {activeTab === "ssc-hsc" && <SscHscExplorer />}

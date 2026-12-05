@@ -12,7 +12,7 @@ export const GuidedTour: React.FC = () => {
     ? [
         {
           title: "১. কাস্টমাইজযোগ্য সাইডবার নেভিগেশন",
-          body: "বাম বা ডান পাশের সাইডবার থেকে হোম, এক্সপ্লোর, আগামী, স্পিচ কোচ, ক্যারিয়ার ম্যাচার ও ব্যবহার নির্দেশিকায় সহজে যান। প্রোফাইল থেকে সাইডবারের অবস্থান পরিবর্তন করা যায়।",
+          body: "বাম বা ডান পাশের সাইডবার থেকে হোম, এক্সপ্লোর, আগামীকে জিজ্ঞাসা, আমার শেখা, ব্যবহার নির্দেশিকা ও প্রোফাইলে সহজে যান। প্রোফাইল থেকে সাইডবারের অবস্থান পরিবর্তন করা যায়।",
         },
         {
           title: "২. বাংলা-প্রথম অভিজ্ঞতা ও পড়া নিয়ন্ত্রণ",
@@ -30,7 +30,7 @@ export const GuidedTour: React.FC = () => {
     : [
         {
           title: "1. Collapsible Left/Right Sidebar",
-          body: "Navigate between Home, Explore, Ask Agami, Speech Coach, Career Matcher, My Learning, and User Guide. Dock the sidebar Left or Right anytime.",
+          body: "Navigate between Home, Explore Learning, Ask Agami, My Learning, User Guide, and Profile. Dock the sidebar Left or Right anytime.",
         },
         {
           title: "2. Language & Reading Controls",

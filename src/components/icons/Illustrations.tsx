@@ -8,103 +8,161 @@ export const HeroEditorialIllustration: React.FC<IllustrationProps> = ({ lang = 
   const bn = lang === "bn";
   return (
     <svg
-      viewBox="0 0 460 390"
+      viewBox="0 0 460 400"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={
         bn
-          ? "আগামী শেখার পথ: জীবন দক্ষতা, জিজ্ঞাসা ও অনুশীলনের চিত্র"
-          : "Illustration of Agami practical learning pathways, reflection, and growth"
+          ? "আগামী এডিটোরিয়াল চিত্র: বিভিন্ন বয়সের শিক্ষার্থীর একসাথে শেখা, আত্মবিশ্বাস ও আলোর পথ"
+          : "Editorial illustration of learners of different ages reading, reflecting, and growing along a starlit path"
       }
     >
-      <rect x="8" y="8" width="444" height="374" rx="24" fill="#F5F3E7" stroke="#CAC4DB" strokeWidth="1.5" />
-      <circle cx="366" cy="92" r="56" fill="#CAC4DB" opacity="0.45" />
-      <circle cx="102" cy="295" r="64" fill="#D3C187" opacity="0.28" />
-      <circle cx="354" cy="298" r="42" fill="#9D779B" opacity="0.22" />
-
-      {/* Connecting celestial path */}
+      {/* Soft organic backdrop shapes — zero nested rectangular boxes */}
       <path
-        d="M84 268 C142 268, 148 168, 224 168 C294 168, 304 114, 366 114"
+        d="M66 312 C34 242, 62 128, 146 82 C226 38, 344 58, 396 142 C442 216, 412 320, 336 346 C248 376, 102 368, 66 312 Z"
+        fill="#F5F3E7"
+      />
+      <circle cx="332" cy="112" r="56" fill="#CAC4DB" opacity="0.55" />
+      <circle cx="122" cy="242" r="46" fill="#F8F3E1" />
+
+      {/* Gentle horizon hills */}
+      <path
+        d="M44 316 C116 270, 198 274, 276 306 C332 328, 384 312, 420 288 L420 356 L44 356 Z"
+        fill="#ECF0F4"
+      />
+      <path
+        d="M54 334 C144 302, 236 306, 326 332 C368 344, 396 338, 418 326"
+        stroke="#7B8B9B"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+
+      {/* Ascending guiding path toward the Lunar Gold star */}
+      <path
+        d="M92 330 C160 318, 194 252, 256 226 C306 205, 330 164, 346 124"
         stroke="#2A3853"
         strokeWidth="2.2"
         strokeDasharray="6 6"
         strokeLinecap="round"
       />
 
-      {/* Card 1: First Aid */}
-      <g transform="translate(36, 48)">
-        <rect width="198" height="106" rx="16" fill="#FFFDF7" stroke="#CAC4DB" strokeWidth="1.5" />
-        <rect x="14" y="14" width="38" height="38" rx="11" fill="#F1EEF8" stroke="#CAC4DB" strokeWidth="1.4" />
-        <path d="M33 25v16M25 33h16" stroke="#2A3853" strokeWidth="2.2" strokeLinecap="round" />
-        <text x="64" y="30" fill="#2A3853" fontSize="13" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "প্রাথমিক চিকিৎসা" : "First Aid & Safety"}
-        </text>
-        <text x="64" y="48" fill="#4A5873" fontSize="11" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "৫ ধাপের ব্যবহারিক পাঠ" : "5-step practical care"}
-        </text>
-        <rect x="14" y="68" width="170" height="8" rx="4" fill="#E8EBF2" />
-        <rect x="14" y="68" width="122" height="8" rx="4" fill="#D3C187" />
-        <text x="14" y="92" fill="#2A3853" fontSize="10.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "অনুশীলন ও কুইজসহ" : "Includes practice & check"}
-        </text>
-      </g>
-
-      {/* Card 2: Speech Coach & Ask Agami */}
-      <g transform="translate(226, 134)">
-        <rect width="204" height="114" rx="16" fill="#FFFDF7" stroke="#7B8B9B" strokeWidth="1.5" />
-        <rect x="14" y="14" width="114" height="22" rx="11" fill="#E9EEF2" stroke="#7B8B9B" strokeWidth="1.1" />
-        <text x="24" y="29" fill="#2A3853" fontSize="10.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "আগামী ও স্পিচ কোচ" : "Ask Agami · Coach"}
-        </text>
-        <text x="14" y="56" fill="#2A3853" fontSize="12.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "বক্তব্যের কাঠামো ও যুক্তি" : "Ethos · Pathos · Logos"}
-        </text>
-        <text x="14" y="74" fill="#4A5873" fontSize="11" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "সূচনা · মূল যুক্তি · উপসংহার" : "Hook · Evidence · Call to action"}
-        </text>
-        <rect x="14" y="86" width="58" height="16" rx="8" fill="#F7F1DC" />
-        <text x="23" y="97.5" fill="#2A3853" fontSize="9.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "অনুশীলন" : "Practise"}
-        </text>
-        <rect x="78" y="86" width="60" height="16" rx="8" fill="#F3ECF3" />
-        <text x="89" y="97.5" fill="#2A3853" fontSize="9.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "পরামর্শ" : "Feedback"}
-        </text>
-      </g>
-
-      {/* Card 3: Career Discovery & SSC/HSC */}
-      <g transform="translate(46, 232)">
-        <rect width="222" height="106" rx="16" fill="#FFFDF7" stroke="#CAC4DB" strokeWidth="1.5" />
-        <circle cx="33" cy="34" r="18" fill="#F7F1DC" stroke="#D3C187" strokeWidth="1.5" />
-        <polygon points="39 28 35 36 27 40 31 32 39 28" stroke="#2A3853" strokeWidth="1.6" fill="none" />
-        <text x="62" y="30" fill="#2A3853" fontSize="13" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "ক্যারিয়ার ও SSC/HSC পথ" : "Career & SSC/HSC Paths"}
-        </text>
-        <text x="62" y="48" fill="#4A5873" fontSize="10.5" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "আগ্রহ · আত্মবিশ্বাস · খাতসমূহ" : "Confidence · Interests · Sectors"}
-        </text>
-        <rect x="14" y="68" width="62" height="22" rx="11" fill="#F1EEF8" />
-        <text x="24" y="82" fill="#2A3853" fontSize="10" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "রোডম্যাপ" : "Roadmap"}
-        </text>
-        <rect x="82" y="68" width="76" height="22" rx="11" fill="#E9EEF2" />
-        <text x="93" y="82" fill="#2A3853" fontSize="10" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
-          {bn ? "দিকনির্দেশনা" : "Guidance"}
-        </text>
-      </g>
-
-      {/* Celestial Star Emblem */}
-      <g transform="translate(332, 48)">
-        <circle cx="34" cy="34" r="28" fill="#FFFDF7" stroke="#2A3853" strokeWidth="1.6" />
+      {/* Lunar Gold North Star & subtle constellation */}
+      <g transform="translate(314, 58)">
+        <circle cx="36" cy="36" r="24" fill="#F8F3E1" stroke="#D3C187" strokeWidth="1.6" />
         <path
-          d="M34 18L37.5 30.5L50 34L37.5 37.5L34 50L30.5 37.5L18 34L30.5 30.5L34 18Z"
+          d="M36 17 L40 31 L54 35 L40 39 L36 53 L32 39 L18 35 L32 31 Z"
           fill="#D3C187"
           stroke="#2A3853"
-          strokeWidth="1.5"
+          strokeWidth="1.6"
           strokeLinejoin="round"
         />
       </g>
+      <circle cx="246" cy="96" r="4.5" fill="#9D779B" />
+      <circle cx="192" cy="126" r="3" fill="#7B8B9B" />
+      <circle cx="388" cy="186" r="3.5" fill="#D3C187" />
+
+      {/* Organic botanical leaves framing the scene */}
+      <path
+        d="M78 292 C60 258, 66 218, 92 198 C100 228, 96 266, 78 292 Z"
+        fill="#CAC4DB"
+        stroke="#2A3853"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M92 300 C94 268, 114 240, 140 232 C136 262, 118 288, 92 300 Z"
+        fill="#9D779B"
+        opacity="0.45"
+        stroke="#2A3853"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+
+      {/* Learner 1 (left — young student seated calmly with an open book) */}
+      <g transform="translate(114, 186)">
+        {/* Torso / shawl */}
+        <path
+          d="M22 124 C22 86, 40 66, 62 66 C84 66, 98 86, 98 124 Z"
+          fill="#2A3853"
+        />
+        <path
+          d="M44 68 C50 86, 72 86, 78 68"
+          stroke="#D3C187"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        {/* Head */}
+        <circle cx="60" cy="40" r="20" fill="#F8F3E1" stroke="#2A3853" strokeWidth="1.8" />
+        <path
+          d="M40 38 C42 20, 74 16, 80 34 C72 28, 52 28, 40 38 Z"
+          fill="#2A3853"
+        />
+        {/* Calm smile */}
+        <path d="M55 46 C58 49, 63 49, 66 46" stroke="#2A3853" strokeWidth="1.6" strokeLinecap="round" />
+        {/* Open book held in hands */}
+        <path
+          d="M36 96 L60 103 L84 96 L84 122 L60 128 L36 122 Z"
+          fill="#FFFFFF"
+          stroke="#2A3853"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M60 103 L60 128" stroke="#2A3853" strokeWidth="1.6" />
+        <path d="M43 106 L54 109 M43 113 L54 116" stroke="#7B8B9B" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M77 106 L66 109 M77 113 L66 116" stroke="#9D779B" strokeWidth="1.5" strokeLinecap="round" />
+      </g>
+
+      {/* Learner 2 (right — lifelong learner / mentor sharing a compass & idea spark) */}
+      <g transform="translate(248, 166)">
+        {/* Torso */}
+        <path
+          d="M18 142 C18 100, 38 78, 64 78 C90 78, 108 100, 108 142 Z"
+          fill="#9D779B"
+          stroke="#2A3853"
+          strokeWidth="1.8"
+        />
+        <path
+          d="M44 79 C52 98, 74 98, 82 79"
+          fill="#F5F3E7"
+          stroke="#2A3853"
+          strokeWidth="1.5"
+        />
+        {/* Head */}
+        <circle cx="63" cy="48" r="21" fill="#F8F3E1" stroke="#2A3853" strokeWidth="1.8" />
+        <path
+          d="M42 46 C44 24, 80 22, 84 44 C74 36, 52 36, 42 46 Z"
+          fill="#2A3853"
+        />
+        <path d="M57 54 C60 57, 66 57, 69 54" stroke="#2A3853" strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* Shared compass / light emblem held forward */}
+        <circle cx="14" cy="108" r="16" fill="#FFFFFF" stroke="#2A3853" strokeWidth="1.8" />
+        <polygon
+          points="21 101 16 111 7 115 12 105 21 101"
+          fill="#D3C187"
+          stroke="#2A3853"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Speech/thought arc connecting both learners */}
+      <path
+        d="M196 196 C214 176, 242 174, 260 186"
+        stroke="#9D779B"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="4 4"
+      />
+      <circle cx="228" cy="176" r="12" fill="#FFFFFF" stroke="#9D779B" strokeWidth="1.6" />
+      <path
+        d="M228 170 V182 M222 176 H234"
+        stroke="#2A3853"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
     </svg>
   );
 };

@@ -40,43 +40,46 @@ export const MyLearningPage: React.FC = () => {
 
   return (
     <>
-      <Section variant="stardust" compact ariaLabel={t.title}>
-        <p className="eyebrow">{UI_COPY[lang].nav.mylearning}</p>
+      <Section variant="white" compact ariaLabel={t.title}>
+        <p className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          <span>{UI_COPY[lang].nav.mylearning}</span>
+        </p>
         <h1>{t.title}</h1>
-        <p className="muted" style={{ maxWidth: "60ch", marginBottom: 20 }}>
+        <p className="muted" style={{ maxWidth: "60ch", marginBottom: 22 }}>
           {t.subtitle}
         </p>
 
-        <div className="grid-4">
-          <div className="card" style={{ padding: 18 }}>
+        <div className="domains-ruled-index" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
             <div className="muted" style={{ fontSize: "0.84rem" }}>
               {t.continueTitle}
             </div>
-            <div style={{ fontSize: "1.7rem", fontWeight: 700, color: "var(--midnight)" }}>
+            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
               {inProgressIds.length}
             </div>
           </div>
-          <div className="card" style={{ padding: 18 }}>
+          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
             <div className="muted" style={{ fontSize: "0.84rem" }}>
               {t.completedTitle}
             </div>
-            <div style={{ fontSize: "1.7rem", fontWeight: 700, color: "var(--midnight)" }}>
+            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
               {completedLessons.length}
             </div>
           </div>
-          <div className="card" style={{ padding: 18 }}>
+          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
             <div className="muted" style={{ fontSize: "0.84rem" }}>
               {t.savedTitle}
             </div>
-            <div style={{ fontSize: "1.7rem", fontWeight: 700, color: "var(--midnight)" }}>
+            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
               {savedLessons.length}
             </div>
           </div>
-          <div className="card" style={{ padding: 18 }}>
+          <div className="domain-index-item" style={{ paddingBlock: 14 }}>
             <div className="muted" style={{ fontSize: "0.84rem" }}>
               {isBn ? "সম্পন্ন অনুশীলন" : "Practice entries"}
             </div>
-            <div style={{ fontSize: "1.7rem", fontWeight: 700, color: "var(--midnight)" }}>
+            <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.75rem", fontWeight: 600, color: "var(--midnight)" }}>
               {practiceLessonIds.length}
             </div>
           </div>
@@ -221,7 +224,7 @@ export const MyLearningPage: React.FC = () => {
         )}
       </Section>
 
-      <Section variant="gold-soft" compact ariaLabel={t.goalsTitle}>
+      <Section variant="white" compact ariaLabel={t.goalsTitle}>
         <div className="section-head">
           <div className="section-head__lead">
             <h2>{t.goalsTitle}</h2>

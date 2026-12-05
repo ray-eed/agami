@@ -18,7 +18,7 @@ export const UserGuidePage: React.FC = () => {
         },
         {
           title: "২. শেখার ক্ষেত্র অন্বেষণ (Explore)",
-          body: "এক্সপ্লোর পাতায় গিয়ে ৫টি প্রধান ক্ষেত্র, সার্চ বক্স এবং সময়, স্তর, ভাষা ও ধরন অনুযায়ী ফিল্টার ব্যবহার করে আপনার প্রয়োজনীয় পাঠ খুঁজে নিন।",
+          body: "এক্সপ্লোর পাতায় গিয়ে মানসিক স্বাস্থ্যসহ ৬টি প্রধান ক্ষেত্র, সার্চ বক্স এবং সময়, স্তর, ভাষা ও ধরন অনুযায়ী ফিল্টার ব্যবহার করে আপনার প্রয়োজনীয় পাঠ খুঁজে নিন।",
           link: "/explore",
           cta: "এক্সপ্লোর খুলুন",
         },
@@ -86,7 +86,7 @@ export const UserGuidePage: React.FC = () => {
         },
         {
           title: "2. Exploring learning domains",
-          body: "Use Explore to search by topic, browse five domains, or filter by difficulty, language, duration, and format.",
+          body: "Use Explore to search by topic, browse all six domains (including Mental Health & Well-being), or filter by difficulty, language, duration, and format.",
           link: "/explore",
           cta: "Open Explore",
         },
@@ -148,8 +148,11 @@ export const UserGuidePage: React.FC = () => {
 
   return (
     <>
-      <Section variant="stardust" compact ariaLabel={isBn ? "ব্যবহার নির্দেশিকা" : "User Guide"}>
-        <p className="eyebrow">{isBn ? "সহায়তা ও পরিচিতি" : "Help & Onboarding"}</p>
+      <Section variant="white" compact ariaLabel={isBn ? "ব্যবহার নির্দেশিকা" : "User Guide"}>
+        <p className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          <span>{isBn ? "সহায়তা ও পরিচিতি" : "Help & Onboarding"}</span>
+        </p>
         <h1>{isBn ? "আগামী ব্যবহার নির্দেশিকা" : "Agami User Guide"}</h1>
         <p className="muted" style={{ maxWidth: "62ch", marginBottom: 18 }}>
           {isBn

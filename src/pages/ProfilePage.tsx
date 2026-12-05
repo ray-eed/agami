@@ -25,8 +25,11 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <>
-      <Section variant="stardust" compact ariaLabel={t.title}>
-        <p className="eyebrow">{UI_COPY[lang].nav.profile}</p>
+      <Section variant="white" compact ariaLabel={t.title}>
+        <p className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          <span>{UI_COPY[lang].nav.profile}</span>
+        </p>
         <h1>{t.title}</h1>
         <p className="muted" style={{ maxWidth: "66ch", marginBottom: 0 }}>
           {t.subtitle}

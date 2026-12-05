@@ -6,49 +6,73 @@
   --heavenly-blue: #7B8B9B;
   --cosmic-lilac: #9D779B;
   --celestial-cream: #F5F3E7;
+  --white: #FFFFFF;
 
-  /* Supporting accessible light tokens */
+  /* Functional neutral surfaces (~70% target: cream canvas + white editorial blocks) */
   --text: #2A3853;
-  --muted: #4A5873;
+  --muted: #4A5873; /* >= 6.4:1 on Cream, >= 7.1:1 on White (WCAG AA+) */
   --bg: #F5F3E7;
-  --surface: #FFFEFA;
-  --surface-subtle: #EFECE0;
-  --border: #E5E0D4;
-  --on-deep: #FFFEFA;
+  --surface: #FFFFFF;
+  --surface-subtle: #ECE9DA;
+  --border: #DDD8C8;
+  --border-strong: #C8C1AE;
+  --on-deep: #FFFFFF;
+  --on-deep-muted: #D9D5E6;
 
-  /* Intentional soft tints derived from Celestial Radiance */
-  --midnight-hover: #1E293D;
-  --midnight-soft: #E8EBF2;
+  /* Branded secondary surfaces & selective accents (~20% secondary, ~10% accents) */
+  --midnight-hover: #1D283D;
+  --midnight-soft: #EAEFF6;
   --stardust-soft: #F1EEF8;
-  --lunar-gold-soft: #F7F1DC;
-  --heavenly-soft: #E9EEF2;
-  --lilac-soft: #F3ECF3;
+  --lunar-gold-soft: #F8F3E1;
+  --heavenly-soft: #ECF0F4;
+  --lilac-soft: #F5EFF5;
 
   /* Typography */
   --font-serif: "Fraunces", "Noto Serif Bengali", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  /* Application-level reading & accessibility variables */
+  /* Modular typography scale */
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.1rem;
+  --text-lg: clamp(1.16rem, 1.45vw, 1.32rem);
+  --text-xl: clamp(1.5rem, 2.35vw, 2.05rem);
+  --text-display: clamp(1.95rem, 3.4vw, 2.95rem);
+
+  /* Application-level reading & accessibility variables (Bangla-safe line heights) */
   --app-zoom: 1;
   --ts: 1;
-  --lh: 1.65;
+  --lh-display: 1.28;
+  --lh-heading: 1.34;
+  --lh: 1.68;
 
-  /* Layout & spacing */
-  --sidebar-width: 256px;
-  --sidebar-collapsed-width: 78px;
-  --container-max: 1180px;
-  --reading-max: 68ch;
-  --gutter: clamp(18px, 3.2vw, 36px);
-  --section-py: clamp(44px, 5.5vw, 76px);
-  --section-py-sm: clamp(28px, 3.8vw, 46px);
+  /* Consistent spacing tokens */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 
-  /* Radii & subtle elevation */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  /* Layout & rhythm */
+  --sidebar-width: 248px;
+  --sidebar-collapsed-width: 74px;
+  --container-max: 1160px;
+  --reading-max: 66ch;
+  --gutter: clamp(18px, 3vw, 36px);
+  --section-py: clamp(48px, 6vw, 80px);
+  --section-py-sm: clamp(28px, 3.5vw, 44px);
+
+  /* Restrained radii & subtle elevation */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
-  --shadow-xs: 0 1px 3px rgba(42, 56, 83, 0.05);
-  --shadow-sm: 0 8px 24px rgba(42, 56, 83, 0.08);
+  --shadow-xs: 0 1px 2px rgba(42, 56, 83, 0.04);
+  --shadow-sm: 0 8px 24px rgba(42, 56, 83, 0.07);
 
   color-scheme: light;
 }
@@ -57,26 +81,28 @@
 :root[data-theme="dark"] {
   --text: #F5F3E7;
   --muted: #C2C9D6;
-  --bg: #161D2C;
-  --surface: #1E273B;
-  --surface-subtle: #253047;
-  --border: #38445E;
-  --on-deep: #161D2C;
+  --bg: #151C2A;
+  --surface: #1D2639;
+  --surface-subtle: #242F45;
+  --border: #36425C;
+  --border-strong: #4B5A7A;
+  --on-deep: #151C2A;
+  --on-deep-muted: #C2C9D6;
 
   --midnight: #D3C187;
   --midnight-hover: #E3D4A3;
-  --midnight-soft: #28334A;
+  --midnight-soft: #263148;
   --stardust: #9D95B8;
-  --stardust-soft: #27253B;
+  --stardust-soft: #242236;
   --lunar-gold: #D3C187;
-  --lunar-gold-soft: #2E2B20;
+  --lunar-gold-soft: #2D2A1F;
   --heavenly-blue: #9FB0C2;
-  --heavenly-soft: #222D3A;
+  --heavenly-soft: #202B38;
   --cosmic-lilac: #C7A6C5;
-  --lilac-soft: #312536;
+  --lilac-soft: #2E2333;
 
   --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.4);
 
   color-scheme: dark;
 }
@@ -89,6 +115,7 @@
   --text: #141C2B;
   --muted: #141C2B;
   --border: #2A3853;
+  --border-strong: #141C2B;
   --midnight: #141C2B;
   --midnight-hover: #0B101A;
   --on-deep: #FFFFFF;
@@ -101,6 +128,7 @@
   --text: #FFFFFF;
   --muted: #FFFFFF;
   --border: #F5F3E7;
+  --border-strong: #FFFFFF;
   --midnight: #F3E5AB;
   --midnight-hover: #FFF2C4;
   --on-deep: #0D121C;

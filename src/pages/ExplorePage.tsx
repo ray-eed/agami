@@ -74,10 +74,20 @@ export const ExplorePage: React.FC = () => {
     normalizedQuery || domainFilter || difficultyFilter || langFilter || durationFilter || formatFilter
   );
 
+  const suggestions = LESSONS.map((lesson) => ({
+    id: lesson.id,
+    label: lang === "bn" && lesson.titleBn ? lesson.titleBn : lesson.title,
+    meta: lesson.duration,
+    query: lang === "bn" && lesson.titleBn ? lesson.titleBn : lesson.title,
+  }));
+
   return (
     <>
-      <Section variant="stardust" compact ariaLabel={t.title}>
-        <p className="eyebrow">{UI_COPY[lang].nav.explore}</p>
+      <Section variant="white" compact ariaLabel={t.title}>
+        <p className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          <span>{UI_COPY[lang].nav.explore}</span>
+        </p>
         <h1>{t.title}</h1>
         <p className="muted" style={{ maxWidth: "60ch", marginBottom: 22 }}>
           {t.subtitle}
@@ -87,6 +97,12 @@ export const ExplorePage: React.FC = () => {
           <SearchBar
             initialValue={query}
             placeholder={t.searchPlaceholder}
+            suggestions={suggestions}
+            onSelectSuggestion={(item) => {
+              const nextQ = item.query || item.label;
+              setQuery(nextQ);
+              updateUrlParams(nextQ, domainFilter);
+            }}
             onChange={(val) => {
               setQuery(val);
               updateUrlParams(val, domainFilter);

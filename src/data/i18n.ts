@@ -36,7 +36,7 @@ export const UI_COPY = {
         "From health, safety, and mental well-being to career readiness, civic awareness, creativity, and core knowledge — start wherever life is calling you.",
       viewAllDomains: "Browse all lessons",
       flagshipEyebrow: "Flagship Journeys",
-      flagshipTitle: "Start with three high-impact journeys",
+      flagshipTitle: "Start with four high-impact journeys",
       flagshipLead:
         "Structured, realistic learning journeys built for classrooms, workplaces, households, and everyday life.",
       cycleEyebrow: "How Agami Works",
@@ -46,7 +46,7 @@ export const UI_COPY = {
       cycleSteps: [
         {
           title: "Discover",
-          desc: "Search by topic or browse five practical domains tailored to real-life needs.",
+          desc: "Search by topic or browse six practical domains tailored to real-life needs.",
         },
         {
           title: "Learn",
@@ -235,7 +235,7 @@ export const UI_COPY = {
         "প্রাথমিক নিরাপত্তা ও মানসিক সুস্থতা থেকে শুরু করে ক্যারিয়ার প্রস্তুতি, নাগরিক সচেতনতা, সৃজনশীলতা ও মৌলিক জ্ঞান — প্রয়োজন অনুযায়ী বেছে নিন।",
       viewAllDomains: "সব পাঠ দেখুন",
       flagshipEyebrow: "মূল শেখার যাত্রা",
-      flagshipTitle: "তিনটি গুরুত্বপূর্ণ যাত্রা দিয়ে শুরু করুন",
+      flagshipTitle: "চারটি গুরুত্বপূর্ণ যাত্রা দিয়ে শুরু করুন",
       flagshipLead:
         "শ্রেণিকক্ষ, কর্মক্ষেত্র ও দৈনন্দিন জীবনের বাস্তব পরিস্থিতির উপযোগী করে তৈরি পাঠ।",
       cycleEyebrow: "আগামী যেভাবে কাজ করে",
@@ -243,7 +243,7 @@ export const UI_COPY = {
       cycleLead:
         "যেকোনো ধাপ থেকেই শুরু করুন — অনুসন্ধান, বিভাগ বা সরাসরি আগামীকে প্রশ্ন করার মাধ্যমে।",
       cycleSteps: [
-        { title: "খুঁজুন", desc: "বিষয় লিখে খুঁজুন বা পাঁচটি ব্যবহারিক ক্ষেত্র থেকে বেছে নিন।" },
+        { title: "খুঁজুন", desc: "বিষয় লিখে খুঁজুন বা ছয়টি ব্যবহারিক ক্ষেত্র থেকে বেছে নিন।" },
         { title: "শিখুন", desc: "বাস্তব উদাহরণ ও প্রচলিত ভুল ধারণাসহ ৮ ধাপের স্পষ্ট পাঠ পড়ুন।" },
         { title: "প্রশ্ন করুন", desc: "কোনো বিষয় সহজভাবে বা ভিন্নভাবে বুঝতে আগামীকে জিজ্ঞাসা করুন।" },
         { title: "অনুশীলন করুন", desc: "বক্তব্যের খসড়া, ধাপে ধাপে অনুশীলন ও কুইজে অংশ নিন।" },

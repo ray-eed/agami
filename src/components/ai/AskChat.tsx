@@ -9,11 +9,12 @@ import { SpeechOutputBar, VoiceInputButton } from "../voice/VoiceControls";
 
 interface AskChatProps {
   lesson?: LessonItem;
+  initialQuery?: string;
 }
 
 const MODES: AskMode[] = ["Ask", "Explain", "Practise", "Guide"];
 
-export const AskChat: React.FC<AskChatProps> = ({ lesson }) => {
+export const AskChat: React.FC<AskChatProps> = ({ lesson, initialQuery }) => {
   const { state, setAskMode, appendChatMessages, clearChatHistory } = useApp();
   const lang = state.prefs.lang;
   const isBn = lang === "bn";
@@ -22,6 +23,7 @@ export const AskChat: React.FC<AskChatProps> = ({ lesson }) => {
   const [input, setInput] = useState("");
   const [showContext, setShowContext] = useState(Boolean(lesson));
   const endRef = useRef<HTMLDivElement>(null);
+  const handledInitialRef = useRef<string>("");
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: state.prefs.reducedMotion ? "auto" : "smooth" });
@@ -48,6 +50,14 @@ export const AskChat: React.FC<AskChatProps> = ({ lesson }) => {
     ]);
     setInput("");
   };
+
+  useEffect(() => {
+    const q = initialQuery?.trim();
+    if (q && handledInitialRef.current !== q) {
+      handledInitialRef.current = q;
+      sendMessage(q, "Ask");
+    }
+  }, [initialQuery]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

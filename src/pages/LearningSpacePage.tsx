@@ -106,7 +106,7 @@ export const LearningSpacePage: React.FC = () => {
 
   return (
     <>
-      <Section variant="stardust" compact ariaLabel="Lesson header">
+      <Section variant="white" compact ariaLabel="Lesson header">
         <div style={{ marginBottom: 14 }}>
           <Link to="/explore" className="btn btn--ghost btn--sm">
             <ArrowLeftIcon size={15} />
