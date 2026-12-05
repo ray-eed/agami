@@ -26,12 +26,12 @@ export const InfoPage: React.FC = () => {
       title: isBn ? "অ্যাক্সেসিবিলিটি বিবৃতি" : "Accessibility Statement",
       body: isBn
         ? [
-            "আগামীতে হালকা (Light) সেলেস্টিয়াল রেডিয়েন্স (Celestial Radiance) থিমকে ডিফল্ট রাখা হয়েছে এবং পড়া সহজ করতে অ্যাপ জুম, লেখার আকার, লাইনের দূরত্ব, হাই কন্ট্রাস্ট, লিংক হাইলাইট, রিডিউস মোশন ও দ্বিভাষিক (বাংলা/ইংরেজি) নিয়ন্ত্রণ রয়েছে।",
+            "আগামীতে ডার্ক (Dark) সেলেস্টিয়াল রেডিয়েন্স (Celestial Radiance) থিমকে ডিফল্ট রাখা হয়েছে (সাথে লাইট মোডের সুবিধা) এবং পড়া সহজ করতে অ্যাপ জুম, লেখার আকার, লাইনের দূরত্ব, হাই কন্ট্রাস্ট, লিংক হাইলাইট, রিডিউস মোশন ও দ্বিভাষিক (বাংলা/ইংরেজি) নিয়ন্ত্রণ রয়েছে।",
             "টেক্সট-টু-স্পিচ (শুনুন) ফিচারটি ব্রাউজারে থাকা প্রকৃত ভয়েস ব্যবহার করে এবং বাংলা ভয়েস না থাকলে ভুল ইংরেজি উচ্চারণে না পড়ে স্পষ্টভাবে লিখিত বিকল্প দেখায়।",
             "প্রতিটি পৃষ্ঠায় কীবোর্ড নেভিগেশন, স্কিপ-টু-কনটেন্ট লিংক এবং রঙের পাশাপাশি লিখিত লেবেল ব্যবহার করা হয়েছে।",
           ]
         : [
-            "Agami is built around readable contrast, the calm light Celestial Radiance default, semantic landmarks, skip-to-content navigation, and clear focus indicators.",
+            "Agami is built around readable contrast, the dark Celestial Radiance default (with a calm Light mode toggle), semantic landmarks, skip-to-content navigation, and clear focus indicators.",
             "From Profile & Settings, learners can adjust app zoom, text size, line height, high-contrast borders, highlighted links, reduced motion, captions/transcripts preference, optional dark mode, voice selection, and English / বাংলা language support.",
             "Read-aloud controls rely on native browser speech synthesis and keep readable text available whenever a compatible voice is absent.",
           ],

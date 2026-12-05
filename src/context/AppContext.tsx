@@ -68,8 +68,8 @@ export interface PersistedState {
 const STORAGE_KEY = "agami_v3_celestial_state";
 
 export const DEFAULT_PREFS: UserPreferences = {
-  lang: "bn", // Bangla-first default (bn-BD)
-  theme: "light", // Always light by default
+  lang: "en", // English default
+  theme: "dark", // Dark mode by default
   sidebarPosition: "left",
   sidebarCollapsed: false,
   appZoom: 1,
@@ -123,8 +123,8 @@ function loadInitialState(): PersistedState {
       prefs: {
         ...DEFAULT_PREFS,
         ...(parsed.prefs || {}),
-        theme: parsed.prefs?.theme === "dark" ? "dark" : "light",
-        lang: parsed.prefs?.lang === "en" ? "en" : "bn",
+        theme: parsed.prefs?.theme === "light" ? "light" : "dark",
+        lang: parsed.prefs?.lang === "bn" ? "bn" : "en",
         speechLangPref:
           parsed.prefs?.speechLangPref === "bn" || parsed.prefs?.speechLangPref === "en"
             ? parsed.prefs.speechLangPref
@@ -193,6 +193,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     root.style.setProperty("--ts", String(state.prefs.textSize));
     root.style.setProperty("--lh", String(state.prefs.lineHeight));
     root.lang = state.prefs.lang === "bn" ? "bn-BD" : "en";
+    const themeColorMeta = document.getElementById("agami-theme-color");
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", state.prefs.theme === "light" ? "#F5F3E7" : "#151C2A");
+    }
   }, [state.prefs]);
 
   const setPref = <K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => {

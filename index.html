@@ -1,10 +1,31 @@
 <!DOCTYPE html>
-<html lang="bn-BD" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#F5F3E7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151C2A" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" id="agami-theme-color" content="#151C2A" />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var raw = localStorage.getItem("agami_v3_celestial_state");
+          var parsed = raw ? JSON.parse(raw) : null;
+          var prefs = parsed && parsed.prefs ? parsed.prefs : {};
+          var theme = prefs.theme === "light" ? "light" : "dark";
+          var lang = prefs.lang === "bn" ? "bn-BD" : "en";
+          root.setAttribute("data-theme", theme);
+          root.lang = lang;
+          if (prefs.contrast === "high") root.setAttribute("data-contrast", "high");
+          if (prefs.highlightLinks === true) root.setAttribute("data-highlight-links", "true");
+          if (prefs.reducedMotion === true) root.setAttribute("data-reduced-motion", "true");
+          if (typeof prefs.appZoom === "number") root.style.setProperty("--app-zoom", String(prefs.appZoom));
+          if (typeof prefs.textSize === "number") root.style.setProperty("--ts", String(prefs.textSize));
+          if (typeof prefs.lineHeight === "number") root.style.setProperty("--lh", String(prefs.lineHeight));
+          var meta = document.getElementById("agami-theme-color");
+          if (meta) meta.setAttribute("content", theme === "light" ? "#F5F3E7" : "#151C2A");
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Agami (আগামী) — Skills for Life. An inclusive, practical life-learning platform for every age."

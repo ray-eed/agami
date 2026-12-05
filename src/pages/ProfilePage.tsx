@@ -265,7 +265,7 @@ export const ProfilePage: React.FC = () => {
                     aria-pressed={prefs.lang === "bn"}
                     onClick={() => setPref("lang", "bn")}
                   >
-                    বাংলা (ডিফল্ট)
+                    বাংলা
                   </button>
                   <button
                     type="button"
@@ -273,7 +273,7 @@ export const ProfilePage: React.FC = () => {
                     aria-pressed={prefs.lang === "en"}
                     onClick={() => setPref("lang", "en")}
                   >
-                    English
+                    {isBn ? "English (ডিফল্ট)" : "English (Default)"}
                   </button>
                 </div>
               </div>
@@ -503,7 +503,7 @@ export const ProfilePage: React.FC = () => {
                       aria-pressed={prefs.theme === "light"}
                       onClick={() => setPref("theme", "light")}
                     >
-                      {isBn ? "লাইট (ডিফল্ট)" : "Light (Default)"}
+                      {isBn ? "লাইট" : "Light"}
                     </button>
                     <button
                       type="button"
@@ -511,7 +511,7 @@ export const ProfilePage: React.FC = () => {
                       aria-pressed={prefs.theme === "dark"}
                       onClick={() => setPref("theme", "dark")}
                     >
-                      {isBn ? "ডার্ক" : "Dark"}
+                      {isBn ? "ডার্ক (ডিফল্ট)" : "Dark (Default)"}
                     </button>
                   </div>
                 </div>
