@@ -190,7 +190,7 @@ npx tsc --noEmit
 
 ### Known Limitations
 - Web Speech API read-aloud (`speechSynthesis`) and dictation (`SpeechRecognition`) rely on voices and speech services provided by the user's browser/OS; Bengali voices may not be pre-installed on all devices.
-- Root image assets (`*.png`, `*.webp`, including `src/assets/` and `public/` logo/icon derivatives) are currently ignored by the repository's wildcard `.gitignore` rules unless adjusted prior to committing.
+- Root source/reference images (`*.png`, `*.webp` outside `src/assets/` and `public/`) remain ignored by `.gitignore`, while runtime brand assets in `src/assets/` and `public/` are explicitly allowed for Git & deployment builds.
 - No automated lint or test suite is wired into `package.json` yet.
 
 ---
@@ -199,7 +199,7 @@ npx tsc --noEmit
 
 The items below represent **planned / proposed** next steps and are not yet implemented:
 
-- [ ] **Git hygiene & CI checks:** Add ESLint/testing scripts and update `.gitignore` exceptions so `src/assets/` and `public/` brand assets remain tracked cleanly alongside builds.
+- [ ] **Git hygiene & CI checks:** Add ESLint and automated test scripts cleanly alongside production builds.
 - [ ] **Visual preview & live deployment:** Host a static production build (e.g., Vercel, Netlify, or GitHub Pages) and add verified light/dark desktop and mobile screenshots to this README.
 - [ ] **Expanded lesson library:** Author additional 8-part bilingual lessons across civic rights, personal finance, digital literacy, and foundational academics.
 - [ ] **Optional backend & account sync:** Introduce privacy-respecting cloud sync and opt-in user accounts if moving beyond the local browser prototype.

@@ -28,10 +28,13 @@ Thumbs.db
 
 # Markdown docs, images, legacy prototype HTML, and backups
 *.md
+!README.md
 *.png
+!public/*.png
 *.jpg
 *.jpeg
 *.webp
+!src/assets/*.webp
 *.gif
 *.bmp
 *.tiff
