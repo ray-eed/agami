@@ -6,31 +6,67 @@ import { AccessibilityIcon, NavIcon } from "../icons/DomainIcons";
 import { ProfileMenu } from "../account/ProfileMenu";
 import { ReadingAccessibilityPanel } from "../accessibility/ReadingAccessibilityPanel";
 
-export const TopHeader: React.FC = () => {
+interface TopHeaderProps {
+  isEditorialHome?: boolean;
+}
+
+export const TopHeader: React.FC<TopHeaderProps> = ({ isEditorialHome = false }) => {
   const { state, setPref } = useApp();
   const { lang, theme } = state.prefs;
   const isBn = lang === "bn";
   const [a11yOpen, setA11yOpen] = useState(false);
 
+  const editorialLinks = [
+    { to: "/", label: isBn ? "হোম" : "Home", end: true },
+    { to: "/explore", label: isBn ? "শেখা অন্বেষণ" : "Explore Learning" },
+    { to: "/ask", label: isBn ? "আগামিকে জিজ্ঞাসা" : "Ask Agami" },
+    { to: "/my-learning", label: isBn ? "আমার শেখা" : "My Learning" },
+    { to: "/guide", label: isBn ? "নির্দেশিকা" : "User Guide" },
+  ];
+
   return (
-    <header className="site-header">
+    <header className={`site-header ${isEditorialHome ? "site-header--editorial" : ""}`}>
       <a href="#main-content" className="skip-link">
         {isBn ? "মূল বিষয়বস্তুতে যান" : "Skip to main content"}
       </a>
 
       <div className="header-inner">
         <div className="header-left">
-          <NavLink to="/" className="brand-link mobile-brand" aria-label="Agami — Skills for Life">
-            <AgamiLogo size={32} />
+          <NavLink
+            to="/"
+            className={`brand-link ${isEditorialHome ? "editorial-brand" : "mobile-brand"}`}
+            aria-label="Agami — Skills for Life"
+          >
+            <AgamiLogo size={34} />
             <span className="brand-text">
-              <span className="brand-name">{isBn ? "আগামী" : "Agami"}</span>
+              <span className="brand-name">
+                {isBn ? "আগামী" : "Agami"}{" "}
+                <span className="brand-native-sub">{isBn ? "Agami" : "আগামী"}</span>
+              </span>
             </span>
           </NavLink>
 
-          <span className="header-page-label">
-            {isBn ? "আগামী · জীবনের জন্য দক্ষতা" : "Agami · Skills for Life"}
-          </span>
+          {!isEditorialHome && (
+            <span className="header-page-label">
+              {isBn ? "আগামী · জীবনের জন্য দক্ষতা" : "Agami · Skills for Life"}
+            </span>
+          )}
         </div>
+
+        {isEditorialHome && (
+          <nav className="editorial-nav" aria-label={isBn ? "প্রধান নেভিগেশন" : "Primary navigation"}>
+            {editorialLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => `editorial-nav-link ${isActive ? "is-active" : ""}`}
+              >
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        )}
 
         <div className="header-actions">
           {/* Language switcher */}
@@ -40,7 +76,7 @@ export const TopHeader: React.FC = () => {
             onClick={() => setPref("lang", lang === "bn" ? "en" : "bn")}
             aria-label={isBn ? "Switch language to English" : "ভাষা বাংলায় পরিবর্তন করুন"}
           >
-            {isBn ? "English" : "বাংলা"}
+            {isBn ? "বাংলা / EN" : "EN / বাংলা"}
           </button>
 
           {/* Reading & Accessibility quick panel */}

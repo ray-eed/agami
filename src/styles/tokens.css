@@ -27,9 +27,9 @@
   --heavenly-soft: #ECF0F4;
   --lilac-soft: #F5EFF5;
 
-  /* Typography */
-  --font-serif: "Fraunces", "Noto Serif Bengali", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Typography — Bahnschrift (DIN 1451) + Noto Sans Bengali */
+  --font-serif: "Bahnschrift", "Barlow", "Noto Sans Bengali", "Noto Serif Bengali", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Bahnschrift", "Barlow", "Noto Sans Bengali", "Segoe UI", system-ui, -apple-system, sans-serif;
 
   /* Modular typography scale */
   --text-xs: 0.78rem;

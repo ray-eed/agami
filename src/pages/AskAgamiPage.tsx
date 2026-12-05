@@ -5,6 +5,7 @@ import { SUGGESTED_PROMPTS } from "../data/askEngine";
 import { UI_COPY } from "../data/i18n";
 import { getLessonById } from "../data/lessons";
 import { Section } from "../components/layout/Section";
+import { CornerSculptureHalo, MaterialCornerMotif, MaterialMotifVariant } from "../components/common/SculpturalAccents";
 import { AskChat } from "../components/ai/AskChat";
 import { SpeechCoach } from "../components/ai/SpeechCoach";
 import { CareerMatcher } from "../components/ai/CareerMatcher";
@@ -56,12 +57,14 @@ export const AskAgamiPage: React.FC = () => {
   const tools: {
     id: AskTab;
     icon: NavRouteKey;
+    motif: MaterialMotifVariant;
     title: string;
     desc: string;
   }[] = [
     {
       id: "companion",
       icon: "ask",
+      motif: "lilac-glass",
       title: isBn ? "জিজ্ঞাসা ও ব্যাখ্যা" : "Ask & Explain",
       desc: isBn
         ? "সহজ ভাষায় উত্তর, দৈনন্দিন উদাহরণ, অনুশীলন এবং পাঠভিত্তিক সহায়তা।"
@@ -70,6 +73,7 @@ export const AskAgamiPage: React.FC = () => {
     {
       id: "speech",
       icon: "speech",
+      motif: "gold-ring",
       title: isBn ? "স্পিচ কোচ" : "Speech Coach",
       desc: isBn
         ? "ইথোস, পাথোস, লোগোস ও কাঠামো শিখুন এবং আপনার বক্তব্যের খসড়া যাচাই করুন।"
@@ -78,6 +82,7 @@ export const AskAgamiPage: React.FC = () => {
     {
       id: "career",
       icon: "career",
+      motif: "blue-drop",
       title: isBn ? "ক্যারিয়ার ম্যাচার" : "Career Matcher",
       desc: isBn
         ? "আগ্রহ ও আত্মবিশ্বাস অনুযায়ী সম্ভাব্য ক্ষেত্র ও প্রাথমিক পাঠের পরামর্শ দেখুন।"
@@ -86,6 +91,7 @@ export const AskAgamiPage: React.FC = () => {
     {
       id: "ssc-hsc",
       icon: "explore",
+      motif: "cream-fold",
       title: isBn ? "SSC/HSC খাত অন্বেষণ" : "SSC/HSC Explorer",
       desc: isBn
         ? "বাংলাদেশের বিজ্ঞান, ব্যবসায়, মানবিক ও সৃজনশীল আগ্রহ অনুযায়ী উচ্চশিক্ষা ও পেশার খাত।"
@@ -98,8 +104,9 @@ export const AskAgamiPage: React.FC = () => {
     return (
       <>
         <Section variant="white" ariaLabel={t.title}>
-          <div className="ask-landing">
-            <div className="ask-landing__center">
+          <div className="ask-landing workspace-hero-shell">
+            <CornerSculptureHalo variant="lilac" />
+            <div className="ask-landing__center workspace-hero-shell__content">
               <p className="eyebrow eyebrow--accent" style={{ justifyContent: "center" }}>
                 <span className="eyebrow-dot eyebrow-dot--lilac" aria-hidden="true" />
                 <span>{t.eyebrow}</span>
@@ -153,9 +160,10 @@ export const AskAgamiPage: React.FC = () => {
                   <button
                     key={tool.id}
                     type="button"
-                    className="ask-tool-choice"
+                    className={`ask-tool-choice ask-tool-choice--sculpted ask-tool-choice--${tool.id}`}
                     onClick={() => openWorkspace(tool.id)}
                   >
+                    <MaterialCornerMotif variant={tool.motif} />
                     <span className="ask-tool-choice__icon">
                       <NavIcon route={tool.icon} size={20} />
                     </span>

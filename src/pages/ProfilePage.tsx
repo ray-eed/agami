@@ -4,6 +4,7 @@ import { useVoiceContext } from "../context/VoiceContext";
 import { DOMAINS } from "../data/domains";
 import { UI_COPY } from "../data/i18n";
 import { Section } from "../components/layout/Section";
+import { CornerSculptureHalo } from "../components/common/SculpturalAccents";
 import { ReadingAccessibilityPanel } from "../components/accessibility/ReadingAccessibilityPanel";
 import { AvatarBadge, DEMO_AVATARS } from "../components/account/AvatarPicker";
 import { VolumeIcon } from "../components/icons/DomainIcons";
@@ -46,14 +47,19 @@ export const ProfilePage: React.FC = () => {
   return (
     <>
       <Section variant="white" compact ariaLabel={t.title}>
-        <p className="eyebrow">
-          <span className="eyebrow-dot" aria-hidden="true" />
-          <span>{UI_COPY[lang].nav.profile}</span>
-        </p>
-        <h1>{t.title}</h1>
-        <p className="muted" style={{ maxWidth: "66ch", marginBottom: 0 }}>
-          {t.subtitle}
-        </p>
+        <div className="workspace-hero-shell">
+          <CornerSculptureHalo variant="lilac" />
+          <div className="workspace-hero-shell__content">
+            <p className="eyebrow">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              <span>{UI_COPY[lang].nav.profile}</span>
+            </p>
+            <h1>{t.title}</h1>
+            <p className="muted" style={{ maxWidth: "60ch", marginBottom: 0 }}>
+              {t.subtitle}
+            </p>
+          </div>
+        </div>
       </Section>
 
       <Section compact ariaLabel="Profile and preferences">

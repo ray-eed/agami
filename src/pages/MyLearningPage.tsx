@@ -5,6 +5,7 @@ import { getDomainById } from "../data/domains";
 import { UI_COPY } from "../data/i18n";
 import { getLessonById, LESSONS } from "../data/lessons";
 import { Section } from "../components/layout/Section";
+import { CornerSculptureHalo } from "../components/common/SculpturalAccents";
 import { LessonCard } from "../components/explore/LessonCard";
 import { ProgressBar } from "../components/common/ProgressBar";
 import { ArrowRightIcon, CheckCircleIcon } from "../components/icons/DomainIcons";
@@ -41,14 +42,19 @@ export const MyLearningPage: React.FC = () => {
   return (
     <>
       <Section variant="white" compact ariaLabel={t.title}>
-        <p className="eyebrow">
-          <span className="eyebrow-dot" aria-hidden="true" />
-          <span>{UI_COPY[lang].nav.mylearning}</span>
-        </p>
-        <h1>{t.title}</h1>
-        <p className="muted" style={{ maxWidth: "60ch", marginBottom: 22 }}>
-          {t.subtitle}
-        </p>
+        <div className="workspace-hero-shell">
+          <CornerSculptureHalo variant="gold" />
+          <div className="workspace-hero-shell__content">
+            <p className="eyebrow">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              <span>{UI_COPY[lang].nav.mylearning}</span>
+            </p>
+            <h1>{t.title}</h1>
+            <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
+              {t.subtitle}
+            </p>
+          </div>
+        </div>
 
         <div className="domains-ruled-index" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
           <div className="domain-index-item" style={{ paddingBlock: 14 }}>

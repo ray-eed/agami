@@ -1,15 +1,27 @@
-import React from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "../../context/AppContext";
 import { Lang, UI_COPY } from "../../data/i18n";
-import { Section } from "../layout/Section";
 import { SearchBar, SearchSuggestionItem } from "../common/SearchBar";
-import { HeroEditorialIllustration } from "../icons/Illustrations";
 import { ArrowRightIcon, SparkIcon } from "../icons/DomainIcons";
+
+const SurrealSculptureScene = lazy(() =>
+  import("./SurrealSculptureScene").then((m) => ({ default: m.SurrealSculptureScene }))
+);
+
+export interface HeroFeaturedPreview {
+  title: string;
+  eyebrow: string;
+  percent: number;
+  lessonTo: string;
+  askTo: string;
+}
 
 interface HomeHeroProps {
   lang: Lang;
   searchSuggestions: SearchSuggestionItem[];
   tourCompleted: boolean;
+  featuredPreview?: HeroFeaturedPreview;
   onSearch: (query: string) => void;
   onSelectSuggestion: (item: SearchSuggestionItem) => void;
   onOpenTour: () => void;
@@ -19,99 +31,238 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   lang,
   searchSuggestions,
   tourCompleted,
+  featuredPreview,
   onSearch,
   onSelectSuggestion,
   onOpenTour,
 }) => {
+  const { state } = useApp();
   const isBn = lang === "bn";
   const t = UI_COPY[lang].home;
 
+  const heroRef = useRef<HTMLElement>(null);
+  const floatCardRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const scrollProgressRef = useRef(0);
+
+  const [osReducedMotion, setOsReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setOsReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setOsReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const reducedMotion = state.prefs.reducedMotion || osReducedMotion;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      pointerRef.current = { x: 0, y: 0 };
+      scrollProgressRef.current = 0;
+      if (floatCardRef.current) {
+        floatCardRef.current.style.transform = "";
+      }
+      return;
+    }
+
+    const onScroll = () => {
+      const heroEl = heroRef.current;
+      if (!heroEl) return;
+      const rect = heroEl.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(rect.height * 0.85, 1)));
+      scrollProgressRef.current = progress;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [reducedMotion]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reducedMotion || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    pointerRef.current = { x: nx, y: ny };
+
+    // Subtle counter-depth micro-parallax on the integrated floating UI card
+    if (floatCardRef.current) {
+      floatCardRef.current.style.transform = `translate3d(${(-nx * 8).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
+    }
+  };
+
+  const handlePointerLeave = () => {
+    pointerRef.current = { x: 0, y: 0 };
+    if (floatCardRef.current) {
+      floatCardRef.current.style.transform = "translate3d(0px, 0px, 0)";
+    }
+  };
+
+  const preview: HeroFeaturedPreview = featuredPreview || {
+    eyebrow: isBn ? "চলমান যাত্রা · Featured Journey" : "Featured Journey · চলমান যাত্রা",
+    title: isBn ? "পাবলিক স্পিকিং ও যোগাযোগ" : "Public Speaking & Communication",
+    percent: 65,
+    lessonTo: "/learn/public-speaking-1",
+    askTo: "/ask?tab=speech",
+  };
+
+  const ringRadius = 21;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - preview.percent / 100);
+
   return (
-    <Section variant="hero" ariaLabel="Agami hero">
-      <div className="hero-editorial">
-        <div>
-          <div className="hero-identity-row">
-            <span className="badge badge--midnight">
+    <section
+      ref={heroRef}
+      className="band band--hero hero-hybrid"
+      aria-label="Agami hero"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      <div className="container">
+        <div className="hero-editorial">
+          {/* Layer C — Conventional Editorial Interface Column */}
+          <div className="hero-copy-col">
+            <div className="hero-eyebrow-pill">
               <span className="eyebrow-dot" aria-hidden="true" />
-              <span>{isBn ? "আগামী (Agami)" : "Agami (আগামী)"}</span>
-            </span>
-            <span className="badge badge--gold">
-              {isBn ? "জীবনের জন্য দক্ষতা" : "Skills for Life"}
-            </span>
-          </div>
-
-          <h1 className="hero-headline">{t.heroHeadline}</h1>
-          <p className="hero-sub">{t.heroSub}</p>
-
-          <div className="hero-search-wrap">
-            <SearchBar
-              placeholder={t.searchPlaceholder}
-              buttonLabel={t.searchBtn}
-              onSubmit={onSearch}
-              suggestions={searchSuggestions}
-              onSelectSuggestion={onSelectSuggestion}
-              ariaLabel={t.searchPlaceholder}
-            />
-          </div>
-
-          <div className="hero-actions">
-            <Link to="/explore" className="btn btn--primary btn--lg">
-              <span>{t.exploreCta}</span>
-              <ArrowRightIcon size={16} />
-            </Link>
-            <Link to="/ask" className="btn btn--lilac btn--lg">
-              <SparkIcon size={16} />
-              <span>{t.askCta}</span>
-            </Link>
-            <Link to="/ask?tab=ssc-hsc" className="text-link">
-              <span>{isBn ? "SSC/HSC খাত" : "SSC/HSC Paths"}</span>
-              <ArrowRightIcon size={14} />
-            </Link>
-          </div>
-
-          <div className="hero-prompts">
-            <span className="hero-prompts__label">{t.quickPromptsLabel}</span>
-            {t.quickPrompts.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                className="chip-btn"
-                onClick={() => onSearch(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          {!tourCompleted && (
-            <div className="hero-tour-hint">
-              <span>
-                {isBn
-                  ? "প্রথমবার এসেছেন? ১ মিনিটের নির্দেশিকা দেখুন:"
-                  : "New here? Take a quick 1-minute walkthrough:"}
+              <span>{isBn ? "আগামীর জন্য প্রস্তুত?" : "Ready for tomorrow?"}</span>
+              <span className="hero-eyebrow-star" aria-hidden="true">
+                ✦
               </span>
-              <button
-                type="button"
-                className="chip-btn"
-                onClick={onOpenTour}
-                style={{ borderColor: "var(--lunar-gold)", backgroundColor: "var(--lunar-gold-soft)" }}
-              >
-                {isBn ? "ট্যুর শুরু করুন" : "Start guided tour"}
-              </button>
             </div>
-          )}
-        </div>
 
-        <div className="hero-art">
-          <div className="hero-art-panel">
-            <HeroEditorialIllustration lang={lang} />
-            <div className="hero-art-caption">
-              <span>{isBn ? "৬টি ক্ষেত্র · ৮টি পাঠ · ৪টি যাত্রা" : "6 Domains · 8 Lessons · 4 Journeys"}</span>
-              <span>{isBn ? "সাইন-আপ ছাড়াই উন্মুক্ত" : "Open without sign-up"}</span>
+            <h1 className="hero-headline">{isBn ? "জীবনের জন্য দক্ষতা।" : "Skills for Life."}</h1>
+
+            <p className="hero-sub">
+              {isBn
+                ? "জীবন যে দক্ষতাগুলো চায়, সেগুলো শিখুন। নতুন কিছু আবিষ্কার করুন, প্রশ্ন করুন, অনুশীলন করুন এবং নিজের সক্ষমতা বাড়ান।"
+                : t.heroSub}
+            </p>
+
+            <div className="hero-actions">
+              <Link to="/explore" className="btn btn--primary btn--lg hero-cta-primary">
+                <span>{isBn ? "শেখা শুরু করুন" : "Start learning"}</span>
+                <ArrowRightIcon size={16} />
+              </Link>
+              <Link to="/ask" className="btn btn--secondary btn--lg hero-cta-secondary">
+                <span>{isBn ? "আগামিকে জিজ্ঞেস করুন" : "Ask Agami"}</span>
+                <ArrowRightIcon size={16} />
+              </Link>
+            </div>
+
+            <div className="hero-search-wrap">
+              <SearchBar
+                placeholder={t.searchPlaceholder}
+                buttonLabel={t.searchBtn}
+                onSubmit={onSearch}
+                suggestions={searchSuggestions}
+                onSelectSuggestion={onSelectSuggestion}
+                ariaLabel={t.searchPlaceholder}
+              />
+            </div>
+
+            <div className="hero-prompts">
+              <span className="hero-prompts__label">{t.quickPromptsLabel}</span>
+              {t.quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  className="chip-btn"
+                  onClick={() => onSearch(prompt)}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+
+            {!tourCompleted && (
+              <div className="hero-tour-hint">
+                <span>
+                  {isBn
+                    ? "প্রথমবার এসেছেন? ১ মিনিটের নির্দেশিকা দেখুন:"
+                    : "New here? Take a quick 1-minute walkthrough:"}
+                </span>
+                <button
+                  type="button"
+                  className="chip-btn"
+                  onClick={onOpenTour}
+                  style={{ borderColor: "var(--lunar-gold)", backgroundColor: "var(--lunar-gold-soft)" }}
+                >
+                  {isBn ? "ট্যুর শুরু করুন" : "Start guided tour"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Layer A + B — Surreal Real-Time 3D Sculpture + Integrated Floating Journey Card */}
+          <div className="hero-stage-col">
+            <Suspense fallback={<div className="hero-sculpture-stage" aria-hidden="true" />}>
+              <SurrealSculptureScene
+                theme={state.prefs.theme}
+                reducedMotion={reducedMotion}
+                pointerRef={pointerRef}
+                scrollProgressRef={scrollProgressRef}
+              />
+            </Suspense>
+
+            <div
+              ref={floatCardRef}
+              className="hero-floating-card"
+              aria-label={isBn ? "নির্বাচিত শেখার যাত্রা" : "Featured learning journey"}
+            >
+              <div className="hero-floating-card__ring" aria-hidden="true">
+                <svg width="54" height="54" viewBox="0 0 54 54">
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--border)"
+                    strokeWidth="4.5"
+                  />
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--lunar-gold)"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    transform="rotate(-90 27 27)"
+                  />
+                </svg>
+                <span className="hero-floating-card__pct">{preview.percent}%</span>
+              </div>
+
+              <div className="hero-floating-card__body">
+                <span className="hero-floating-card__eyebrow">{preview.eyebrow}</span>
+                <Link to={preview.lessonTo} className="hero-floating-card__title">
+                  {preview.title}
+                </Link>
+                <div className="hero-floating-card__actions">
+                  <Link to={preview.askTo} className="hero-floating-card__chip">
+                    <SparkIcon size={12} />
+                    <span>{isBn ? "আগামিকে জিজ্ঞেস করুন" : "Ask Agami"}</span>
+                  </Link>
+                  <Link to={preview.lessonTo} className="hero-floating-card__go">
+                    <span>{isBn ? "শুরু করুন" : "Open"}</span>
+                    <ArrowRightIcon size={12} />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </Section>
+      {/* Subtle right-edge editorial scroll rail */}
+      <div className="hero-scroll-rail" aria-hidden="true">
+        <span className="hero-scroll-rail__line" />
+        <span className="hero-scroll-rail__label">SCROLL · 01/06</span>
+        <span className="hero-scroll-rail__line" />
+      </div>
+    </section>
   );
 };

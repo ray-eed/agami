@@ -7,6 +7,7 @@ import { LESSONS } from "../data/lessons";
 import { LEARNING_PATHS } from "../data/learningPaths";
 import { Section } from "../components/layout/Section";
 import { SearchBar } from "../components/common/SearchBar";
+import { CornerSculptureHalo } from "../components/common/SculpturalAccents";
 import { DomainGrid } from "../components/explore/DomainGrid";
 import { LearningPathCard } from "../components/explore/LearningPathCard";
 import { LessonCard } from "../components/explore/LessonCard";
@@ -84,14 +85,19 @@ export const ExplorePage: React.FC = () => {
   return (
     <>
       <Section variant="white" compact ariaLabel={t.title}>
-        <p className="eyebrow">
-          <span className="eyebrow-dot" aria-hidden="true" />
-          <span>{UI_COPY[lang].nav.explore}</span>
-        </p>
-        <h1>{t.title}</h1>
-        <p className="muted" style={{ maxWidth: "60ch", marginBottom: 22 }}>
-          {t.subtitle}
-        </p>
+        <div className="workspace-hero-shell">
+          <CornerSculptureHalo variant="cream" />
+          <div className="workspace-hero-shell__content">
+            <p className="eyebrow">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              <span>{UI_COPY[lang].nav.explore}</span>
+            </p>
+            <h1>{t.title}</h1>
+            <p className="muted" style={{ maxWidth: "56ch", marginBottom: 22 }}>
+              {t.subtitle}
+            </p>
+          </div>
+        </div>
 
         <div style={{ maxWidth: 620, marginBottom: 20 }}>
           <SearchBar

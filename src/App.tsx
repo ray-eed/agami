@@ -28,13 +28,19 @@ const ScrollToTop: React.FC = () => {
 
 const AppShell: React.FC = () => {
   const { state } = useApp();
+  const { pathname } = useLocation();
   const isRight = state.prefs.sidebarPosition === "right";
+  const isEditorialHome = pathname === "/";
 
   return (
-    <div className={`app-shell ${isRight ? "app-shell--sidebar-right" : ""}`}>
+    <div
+      className={`app-shell ${isRight ? "app-shell--sidebar-right" : ""} ${
+        isEditorialHome ? "app-shell--editorial-home" : ""
+      }`}
+    >
       <Sidebar />
       <div className="app-content-column">
-        <TopHeader />
+        <TopHeader isEditorialHome={isEditorialHome} />
         <main id="main-content" className="site-main" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<HomePage />} />

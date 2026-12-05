@@ -10,6 +10,7 @@ import { SearchSuggestionItem } from "../components/common/SearchBar";
 import { ProgressBar } from "../components/common/ProgressBar";
 import { HomeHero } from "../components/home/HomeHero";
 import { HomeLearningPreview } from "../components/home/HomeLearningPreview";
+import { MaterialCornerMotif } from "../components/common/SculpturalAccents";
 import { ArrowRightIcon, DomainIcon, NavIcon, SparkIcon } from "../components/icons/DomainIcons";
 
 export const HomePage: React.FC = () => {
@@ -84,13 +85,24 @@ export const HomePage: React.FC = () => {
   const corePillars = DOMAINS.slice(0, 3);
   const foundationalDomains = DOMAINS.slice(3, 6);
 
+  const featuredHeroPreview = activeResumeLesson
+    ? {
+        eyebrow: isBn ? "চলমান পাঠ · Continue" : "Continue · চলমান পাঠ",
+        title: isBn && activeResumeLesson.titleBn ? activeResumeLesson.titleBn : activeResumeLesson.title,
+        percent: Math.max(activeResumePct, 12),
+        lessonTo: `/learn/${activeResumeLesson.id}`,
+        askTo: `/ask?lesson=${activeResumeLesson.id}`,
+      }
+    : undefined;
+
   return (
     <>
-      {/* 1. Editorial Hero */}
+      {/* 1. Surreal Hybrid 3D Hero */}
       <HomeHero
         lang={lang}
         searchSuggestions={searchSuggestions}
         tourCompleted={state.tourCompleted}
+        featuredPreview={featuredHeroPreview}
         onSearch={handleSearch}
         onSelectSuggestion={(item) => {
           if (item.to) navigate(item.to);
@@ -99,8 +111,112 @@ export const HomePage: React.FC = () => {
         onOpenTour={() => setTourOpen(true)}
       />
 
-      {/* 2. Continue Learning OR 3-way Entry Intent Strip */}
-      <Section variant="white" compact ariaLabel={isBn ? "শেখা শুরু বা চালিয়ে যান" : "Continue or start learning"}>
+      {/* 2. Six Learning Domains — Asymmetric Surreal-Editorial Bento */}
+      <Section variant="white" ariaLabel={t.domainsTitle}>
+        <div className="section-head">
+          <div className="section-head__lead">
+            <p className="eyebrow">
+              <span className="eyebrow-dot eyebrow-dot--lilac" aria-hidden="true" />
+              <span>{t.domainsEyebrow}</span>
+            </p>
+            <h2>{t.domainsTitle}</h2>
+            <p>{t.domainsLead}</p>
+          </div>
+          <Link to="/explore" className="btn btn--secondary btn--sm">
+            <span>{t.viewAllDomains}</span>
+            <ArrowRightIcon size={14} />
+          </Link>
+        </div>
+
+        <div className="domains-bento">
+          {corePillars.map((domain, idx) => {
+            const count = LESSONS.filter((l) => l.domain === domain.id).length;
+            const topics = (isBn ? domain.topicsBn : domain.topicsEn).slice(0, 3);
+            const variantClass =
+              idx === 0
+                ? "domain-bento-card--lead"
+                : domain.id === "mental-health"
+                ? "domain-bento-card--lilac"
+                : "domain-bento-card--gold";
+            return (
+              <Link
+                key={domain.id}
+                to={`/explore?domain=${domain.id}`}
+                className={`domain-bento-card ${variantClass}`}
+              >
+                {idx === 0 && <MaterialCornerMotif variant="stardust-wave" />}
+                <div className="domain-bento-card__top">
+                  <div className="domain-icon-wrap">
+                    <DomainIcon name={domain.id} size={22} />
+                  </div>
+                  <span className="badge">
+                    {count} {isBn ? "টি পাঠ" : count === 1 ? "lesson" : "lessons"}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="domain-bento-card__title">
+                    {isBn ? domain.nameBn : domain.nameEn}
+                  </h3>
+                  <p className="muted domain-bento-card__desc">
+                    {isBn ? domain.descBn : domain.descEn}
+                  </p>
+                </div>
+
+                <div className="domain-bento-card__foot">
+                  <div className="domain-topics">
+                    {topics.map((topic) => (
+                      <span key={topic} className="domain-topic-tag">
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-link" style={{ fontSize: "0.88rem" }}>
+                    <span>{isBn ? "ক্ষেত্রটি দেখুন" : "Explore domain"}</span>
+                    <ArrowRightIcon size={14} />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+
+          <div className="domain-bento-tier" aria-label={isBn ? "মৌলিক শিক্ষার ক্ষেত্রসমূহ" : "Foundational learning domains"}>
+            {foundationalDomains.map((domain) => {
+              const count = LESSONS.filter((l) => l.domain === domain.id).length;
+              return (
+                <Link
+                  key={domain.id}
+                  to={`/explore?domain=${domain.id}`}
+                  className="domain-bento-tier__row"
+                >
+                  <div className="domain-bento-tier__main">
+                    <span className="domain-bento-tier__icon" aria-hidden="true">
+                      <DomainIcon name={domain.id} size={19} />
+                    </span>
+                    <div>
+                      <strong className="domain-bento-tier__name">
+                        {isBn ? domain.nameBn : domain.nameEn}
+                      </strong>
+                      <p className="muted domain-bento-tier__desc">
+                        {isBn ? domain.descBn : domain.descEn}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="domain-bento-tier__meta">
+                    <span>
+                      {count} {isBn ? "টি পাঠ" : count === 1 ? "lesson" : "lessons"}
+                    </span>
+                    <ArrowRightIcon size={14} />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+
+      {/* 3. Continue Learning OR 3-way Entry Intent Strip */}
+      <Section compact ariaLabel={isBn ? "শেখা শুরু বা চালিয়ে যান" : "Continue or start learning"}>
         {activeResumeLesson ? (
           <div className="resume-strip">
             <div className="resume-strip__info">
@@ -174,8 +290,8 @@ export const HomePage: React.FC = () => {
         )}
       </Section>
 
-      {/* 3. Featured Learning Journeys (1+3 Editorial Spotlight) */}
-      <Section ariaLabel={t.flagshipTitle}>
+      {/* 4. Featured Learning Journeys (1+3 Editorial Spotlight) */}
+      <Section variant="white" ariaLabel={t.flagshipTitle}>
         <div className="section-head">
           <div className="section-head__lead">
             <p className="eyebrow">
@@ -290,97 +406,6 @@ export const HomePage: React.FC = () => {
               );
             })}
           </div>
-        </div>
-      </Section>
-
-      {/* 4. Six Learning Domains (2-Tier Editorial Index) */}
-      <Section variant="white" ariaLabel={t.domainsTitle}>
-        <div className="section-head">
-          <div className="section-head__lead">
-            <p className="eyebrow">
-              <span className="eyebrow-dot eyebrow-dot--lilac" aria-hidden="true" />
-              <span>{t.domainsEyebrow}</span>
-            </p>
-            <h2>{t.domainsTitle}</h2>
-            <p>{t.domainsLead}</p>
-          </div>
-          <Link to="/explore" className="btn btn--secondary btn--sm">
-            <span>{t.viewAllDomains}</span>
-            <ArrowRightIcon size={14} />
-          </Link>
-        </div>
-
-        <div className="domains-pillars">
-          {corePillars.map((domain) => {
-            const count = LESSONS.filter((l) => l.domain === domain.id).length;
-            const topics = (isBn ? domain.topicsBn : domain.topicsEn).slice(0, 3);
-            const modifier =
-              domain.id === "mental-health"
-                ? "domain-pillar--lilac"
-                : domain.id === "career"
-                ? "domain-pillar--gold"
-                : "domain-pillar--stardust";
-            return (
-              <Link key={domain.id} to={`/explore?domain=${domain.id}`} className={`domain-pillar ${modifier}`}>
-                <div>
-                  <div className="cluster--between">
-                    <div className="domain-icon-wrap">
-                      <DomainIcon name={domain.id} size={22} />
-                    </div>
-                    <span className="badge">
-                      {count} {isBn ? "টি পাঠ" : count === 1 ? "lesson" : "lessons"}
-                    </span>
-                  </div>
-                  <h3 style={{ marginTop: 14, marginBottom: 8 }}>{isBn ? domain.nameBn : domain.nameEn}</h3>
-                  <p className="muted" style={{ fontSize: "0.92rem", marginBottom: 0 }}>
-                    {isBn ? domain.descBn : domain.descEn}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="domain-topics" style={{ marginBottom: 12 }}>
-                    {topics.map((topic) => (
-                      <span key={topic} className="domain-topic-tag">
-                        {topic}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="text-link" style={{ fontSize: "0.88rem" }}>
-                    <span>{isBn ? "ক্ষেত্রটি দেখুন" : "Explore domain"}</span>
-                    <ArrowRightIcon size={14} />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="domains-ruled-index">
-          {foundationalDomains.map((domain) => {
-            const count = LESSONS.filter((l) => l.domain === domain.id).length;
-            return (
-              <Link key={domain.id} to={`/explore?domain=${domain.id}`} className="domain-index-item">
-                <div>
-                  <div className="cluster--between" style={{ marginBottom: 8 }}>
-                    <span className="cluster" style={{ gap: 8, color: "var(--midnight)" }}>
-                      <DomainIcon name={domain.id} size={20} />
-                      <strong style={{ fontSize: "1.02rem" }}>{isBn ? domain.nameBn : domain.nameEn}</strong>
-                    </span>
-                    <span className="muted" style={{ fontSize: "0.8rem", fontWeight: 600 }}>
-                      {count} {isBn ? "টি পাঠ" : count === 1 ? "lesson" : "lessons"}
-                    </span>
-                  </div>
-                  <p className="muted" style={{ fontSize: "0.89rem", margin: 0 }}>
-                    {isBn ? domain.descBn : domain.descEn}
-                  </p>
-                </div>
-                <span className="text-link" style={{ fontSize: "0.86rem", marginTop: 6 }}>
-                  <span>{isBn ? "পাঠ দেখুন" : "Browse topics"}</span>
-                  <ArrowRightIcon size={14} />
-                </span>
-              </Link>
-            );
-          })}
         </div>
       </Section>
 
