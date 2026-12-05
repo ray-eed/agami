@@ -1,7 +1,8 @@
-import React, { Component, ErrorInfo, ReactNode, Suspense, useEffect, useMemo, useRef } from "react";
+import React, { Component, ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
+import { StaticSculptureFallback } from "../common/SculpturalAccents";
 
 interface SculptureProps {
   theme: "light" | "dark";
@@ -10,34 +11,202 @@ interface SculptureProps {
   scrollProgressRef: React.MutableRefObject<number>;
 }
 
-/**
- * Creates a smooth elliptical cross-section Shape for extruded silk-like ribbons.
- */
-function createRibbonShape(width: number, thickness: number): THREE.Shape {
-  const shape = new THREE.Shape();
-  const rx = width / 2;
-  const ry = thickness / 2;
-  shape.absellipse(0, 0, rx, ry, 0, Math.PI * 2, false, 0);
-  return shape;
+interface RibbonOptions {
+  curve: THREE.CatmullRomCurve3;
+  closed: boolean;
+  width: number;
+  thickness: number;
+  tubularSegments?: number;
+  radialSegments?: number;
+  twistRadians?: number;
+  widthWave?: number;
+}
+
+interface TransportFrame {
+  pos: THREE.Vector3;
+  n: THREE.Vector3;
+  b: THREE.Vector3;
+  rx: number;
+}
+
+function canUseWebGL(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
+    );
+  } catch {
+    return false;
+  }
 }
 
 /**
- * Creates a rounded-cap solid tube along a CatmullRomCurve3 so ends look like finished ceramic/glass.
+ * Computes continuous parallel-transport (Bishop) frames along a curve so ribbons
+ * twist smoothly without Frenet flips or seams.
  */
-function useCappedTube(points: [number, number, number][], radius: number, tubularSegments = 120, radialSegments = 36) {
-  return useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
-    const tubeGeo = new THREE.TubeGeometry(curve, tubularSegments, radius, radialSegments, false);
-    const startCap = new THREE.SphereGeometry(radius, radialSegments, 20);
-    const endCap = new THREE.SphereGeometry(radius, radialSegments, 20);
-    return {
-      tubeGeo,
-      startCap,
-      endCap,
-      startPos: points[0],
-      endPos: points[points.length - 1],
-    };
-  }, [points, radius, tubularSegments, radialSegments]);
+function computeRibbonFrames({
+  curve,
+  closed,
+  width,
+  tubularSegments,
+  twistRadians = 0,
+  widthWave = 0.1,
+}: Omit<RibbonOptions, "thickness" | "radialSegments"> & { tubularSegments: number }): TransportFrame[] {
+  const pts: THREE.Vector3[] = [];
+  const tangents: THREE.Vector3[] = [];
+  for (let i = 0; i <= tubularSegments; i++) {
+    const u = i / tubularSegments;
+    const clampedU = closed && i === tubularSegments ? 0 : u;
+    pts.push(curve.getPointAt(clampedU));
+    tangents.push(curve.getTangentAt(clampedU).normalize());
+  }
+
+  const refUp = Math.abs(tangents[0].y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  let prevN = new THREE.Vector3().crossVectors(tangents[0], refUp).normalize();
+  let prevB = new THREE.Vector3().crossVectors(tangents[0], prevN).normalize();
+
+  const rawFrames: { pos: THREE.Vector3; n: THREE.Vector3; b: THREE.Vector3 }[] = [
+    { pos: pts[0], n: prevN.clone(), b: prevB.clone() },
+  ];
+
+  const rotAxis = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+
+  for (let i = 1; i <= tubularSegments; i++) {
+    const prevT = tangents[i - 1];
+    const currT = tangents[i];
+    rotAxis.crossVectors(prevT, currT);
+    const axisLen = rotAxis.length();
+    if (axisLen > 1e-6) {
+      rotAxis.divideScalar(axisLen);
+      const angle = Math.acos(THREE.MathUtils.clamp(prevT.dot(currT), -1, 1));
+      q.setFromAxisAngle(rotAxis, angle);
+      prevN = prevN.clone().applyQuaternion(q).normalize();
+    } else {
+      prevN = prevN.clone();
+    }
+    prevN.addScaledVector(currT, -prevN.dot(currT)).normalize();
+    prevB = new THREE.Vector3().crossVectors(currT, prevN).normalize();
+    rawFrames.push({ pos: pts[i], n: prevN.clone(), b: prevB.clone() });
+  }
+
+  let holonomy = 0;
+  if (closed) {
+    const firstN = rawFrames[0].n;
+    const lastN = rawFrames[tubularSegments].n;
+    const firstB = rawFrames[0].b;
+    holonomy = Math.atan2(
+      THREE.MathUtils.clamp(firstB.dot(lastN), -1, 1),
+      THREE.MathUtils.clamp(firstN.dot(lastN), -1, 1)
+    );
+  }
+
+  return rawFrames.map((f, i) => {
+    const u = i / tubularSegments;
+    const totalTwist = twistRadians * u - (closed ? holonomy * u : 0);
+    const cosTw = Math.cos(totalTwist);
+    const sinTw = Math.sin(totalTwist);
+
+    const nTwisted = new THREE.Vector3()
+      .addScaledVector(f.n, cosTw)
+      .addScaledVector(f.b, sinTw);
+    const bTwisted = new THREE.Vector3()
+      .addScaledVector(f.n, -sinTw)
+      .addScaledVector(f.b, cosTw);
+
+    // Gentle rounded ribbon-tongue taper on open ends (avoids needle tips)
+    const endTaper = closed ? 1 : Math.pow(Math.sin(Math.PI * u), 0.19);
+    const wave = closed ? 1 + widthWave * Math.sin(u * Math.PI * 2) : 1 + widthWave * Math.sin(u * Math.PI);
+    const rx = (width * 0.5) * wave * Math.max(endTaper, 0.04);
+
+    return { pos: f.pos, n: nTwisted, b: bTwisted, rx };
+  });
+}
+
+/**
+ * Builds a clean sculpted ribbon BufferGeometry from parallel-transport frames.
+ */
+function createSculptedRibbonGeometry(options: RibbonOptions): THREE.BufferGeometry {
+  const {
+    closed,
+    thickness,
+    tubularSegments = 160,
+    radialSegments = 28,
+  } = options;
+
+  const frames = computeRibbonFrames({ ...options, tubularSegments });
+  const ringCount = closed ? tubularSegments : tubularSegments + 1;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i < ringCount; i++) {
+    const u = i / tubularSegments;
+    const frame = frames[i];
+    const endTaper = closed ? 1 : Math.pow(Math.sin(Math.PI * u), 0.19);
+    const ry = (thickness * 0.5) * Math.max(endTaper, 0.04);
+
+    for (let j = 0; j < radialSegments; j++) {
+      const v = j / radialSegments;
+      const phi = v * Math.PI * 2;
+      const cosP = Math.cos(phi);
+      const sinP = Math.sin(phi);
+
+      const shapedX = Math.sign(cosP) * Math.pow(Math.abs(cosP), 0.85) * frame.rx;
+      const shapedY = Math.sign(sinP) * Math.pow(Math.abs(sinP), 0.92) * ry;
+
+      positions.push(
+        frame.pos.x + frame.n.x * shapedX + frame.b.x * shapedY,
+        frame.pos.y + frame.n.y * shapedX + frame.b.y * shapedY,
+        frame.pos.z + frame.n.z * shapedX + frame.b.z * shapedY
+      );
+      uvs.push(u, v);
+    }
+  }
+
+  for (let i = 0; i < tubularSegments; i++) {
+    const nextI = closed && i === tubularSegments - 1 ? 0 : i + 1;
+    const rowA = i * radialSegments;
+    const rowB = nextI * radialSegments;
+
+    for (let j = 0; j < radialSegments; j++) {
+      const nextJ = (j + 1) % radialSegments;
+      const a = rowA + j;
+      const b = rowB + j;
+      const c = rowB + nextJ;
+      const d = rowA + nextJ;
+
+      indices.push(a, d, b);
+      indices.push(b, d, c);
+    }
+  }
+
+  if (!closed) {
+    const startCenterIdx = positions.length / 3;
+    positions.push(frames[0].pos.x, frames[0].pos.y, frames[0].pos.z);
+    uvs.push(0, 0.5);
+
+    const endCenterIdx = positions.length / 3;
+    const pEnd = frames[tubularSegments].pos;
+    positions.push(pEnd.x, pEnd.y, pEnd.z);
+    uvs.push(1, 0.5);
+
+    const lastRow = tubularSegments * radialSegments;
+    for (let j = 0; j < radialSegments; j++) {
+      const nextJ = (j + 1) % radialSegments;
+      indices.push(startCenterIdx, nextJ, j);
+      indices.push(endCenterIdx, lastRow + j, lastRow + nextJ);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 const SculptureRig: React.FC<SculptureProps> = ({
@@ -47,96 +216,129 @@ const SculptureRig: React.FC<SculptureProps> = ({
   scrollProgressRef,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
-  const archGroupRef = useRef<THREE.Group>(null);
-  const lilacGlassRef = useRef<THREE.Group>(null);
-  const foregroundCurlRef = useRef<THREE.Group>(null);
-  const goldRingOuterRef = useRef<THREE.Mesh>(null);
-  const goldRingInnerRef = useRef<THREE.Mesh>(null);
-  const ribbonRef = useRef<THREE.Mesh>(null);
+  const secondaryGroupRef = useRef<THREE.Group>(null);
 
   const settleRef = useRef(reducedMotion ? 1 : 0);
-  const { invalidate } = useThree();
+  const { invalidate, viewport } = useThree();
 
-  // Trigger a single render when props change in demand mode
+  // Wide desktop full-screen framing shifts sculpture center-right so left editorial copy reads cleanly;
+  // narrow mobile viewports center the sculpture cleanly above the stacked hero text.
+  const isWideDesktop = viewport.aspect > 1.35;
+  const restX = isWideDesktop ? Math.min(0.95, viewport.width * 0.16) : 0;
+  const restY = isWideDesktop ? 0.08 : 0.02;
+  const restScale = isWideDesktop ? 1.04 : 0.9;
+  const restRotX = 0.08;
+  const restRotY = -0.22;
+
   useEffect(() => {
-    if (reducedMotion) {
-      invalidate();
+    if (!reducedMotion) return;
+
+    if (rootRef.current) {
+      rootRef.current.position.set(restX, restY, 0);
+      rootRef.current.rotation.set(restRotX, restRotY, 0);
+      rootRef.current.scale.setScalar(restScale);
     }
-  }, [reducedMotion, theme, invalidate]);
+    if (secondaryGroupRef.current) {
+      secondaryGroupRef.current.rotation.z = 0;
+    }
+    invalidate();
+  }, [reducedMotion, theme, restX, restY, restScale, invalidate]);
 
-  // 1. Matte Stardust Ceramic Arch (#CAC4DB)
-  const ceramicArch = useCappedTube(
-    useMemo(
-      () => [
-        [-0.82, -1.38, -0.35],
-        [-0.78, -0.25, -0.32],
-        [-0.58, 0.88, -0.22],
-        [0.0, 1.38, -0.14],
-        [0.58, 0.88, -0.22],
-        [0.78, -0.25, -0.32],
-        [0.82, -1.38, -0.35],
-      ],
-      []
-    ),
-    0.26,
-    128,
-    36
-  );
-
-  // 2. Translucent Cosmic Lilac Glass Arc (#9D779B -> #7B8B9B)
-  const lilacGlassArc = useCappedTube(
-    useMemo(
-      () => [
-        [-1.32, -1.18, 0.12],
-        [-1.38, -0.22, 0.45],
-        [-0.78, 0.56, 0.52],
-        [0.18, 0.58, 0.25],
-        [0.95, 0.22, -0.15],
-        [1.18, -0.52, -0.28],
-      ],
-      []
-    ),
-    0.2,
-    128,
-    36
-  );
-
-  // 3. Foreground Heavenly Blue Glass Curl (#7B8B9B) for depth & parallax
-  const blueGlassCurl = useCappedTube(
-    useMemo(
-      () => [
-        [0.78, -0.58, 0.92],
-        [1.12, 0.08, 1.08],
-        [1.72, 0.16, 0.92],
-        [1.92, -0.45, 0.68],
-        [1.48, -1.04, 0.62],
-        [0.98, -1.08, 0.78],
-      ],
-      []
-    ),
-    0.18,
-    110,
-    32
-  );
-
-  // 4. Sweeping Pearlescent Silk Fold (#F5F3E7 / #CAC4DB iridescence)
-  const silkRibbonGeo = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.18, -0.58, -0.35),
-      new THREE.Vector3(-0.62, -0.96, 0.36),
-      new THREE.Vector3(0.18, -0.54, 0.56),
-      new THREE.Vector3(0.58, 0.24, 0.28),
-      new THREE.Vector3(0.05, 0.88, -0.08),
-      new THREE.Vector3(0.68, 1.38, -0.32),
-      new THREE.Vector3(1.38, 1.18, -0.45),
-    ]);
-    const shape = createRibbonShape(0.46, 0.13);
-    return new THREE.ExtrudeGeometry(shape, {
-      steps: 160,
-      bevelEnabled: false,
-      extrudePath: curve,
+  const geometries = useMemo(() => {
+    // 1. Primary Focal Point: Soft Lavender continuous infinity-flow ribbon (#C9B8D9)
+    const primaryPoints: THREE.Vector3[] = [];
+    const loopSamples = 24;
+    const tilt = -0.32;
+    for (let i = 0; i < loopSamples; i++) {
+      const theta = (i / loopSamples) * Math.PI * 2;
+      const lx = 0.84 * Math.sin(2 * theta) + 0.1 * Math.cos(theta);
+      const ly = 1.12 * Math.sin(theta) + 0.14 * Math.sin(2 * theta);
+      const lz = 0.44 * Math.cos(theta) - 0.12 * Math.sin(2 * theta);
+      const x = lx * Math.cos(tilt) - ly * Math.sin(tilt);
+      const y = lx * Math.sin(tilt) + ly * Math.cos(tilt);
+      primaryPoints.push(new THREE.Vector3(x, y, lz));
+    }
+    const primaryCurve = new THREE.CatmullRomCurve3(primaryPoints, true, "centripetal");
+    const primaryGeo = createSculptedRibbonGeometry({
+      curve: primaryCurve,
+      closed: true,
+      width: 0.36,
+      thickness: 0.088,
+      tubularSegments: 180,
+      radialSegments: 28,
+      twistRadians: Math.PI * 2,
+      widthWave: 0.12,
     });
+
+    // 2. Secondary Curve A: Muted Blue S-Ribbon (#B8C9D8) weaving smoothly through upper aperture
+    const blueCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(-1.38, -0.58, -0.44),
+        new THREE.Vector3(-0.68, 0.44, -1.08),
+        new THREE.Vector3(0.22, 0.68, 0.06),
+        new THREE.Vector3(0.84, 0.56, 0.72),
+        new THREE.Vector3(1.26, 0.22, 0.54),
+      ],
+      false,
+      "centripetal"
+    );
+    const blueGeo = createSculptedRibbonGeometry({
+      curve: blueCurve,
+      closed: false,
+      width: 0.25,
+      thickness: 0.07,
+      tubularSegments: 132,
+      radialSegments: 24,
+      twistRadians: Math.PI * 0.5,
+      widthWave: 0.1,
+    });
+
+    // 3. Secondary Curve B: Warm Ivory Ribbon (#F1EEDF) cradling outer-left & lower contour
+    const ivoryCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(-1.34, 0.54, -0.58),
+        new THREE.Vector3(-1.54, -0.24, 0.24),
+        new THREE.Vector3(-1.02, -1.12, 0.86),
+        new THREE.Vector3(0.16, -1.28, 0.66),
+        new THREE.Vector3(0.92, -0.82, 0.14),
+      ],
+      false,
+      "centripetal"
+    );
+    const ivoryGeo = createSculptedRibbonGeometry({
+      curve: ivoryCurve,
+      closed: false,
+      width: 0.23,
+      thickness: 0.066,
+      tubularSegments: 128,
+      radialSegments: 24,
+      twistRadians: -Math.PI * 0.5,
+      widthWave: 0.1,
+    });
+
+    // 4. Subtle Champagne Gold Filament (#D8C794) tracing cleanly outside upper Lavender crest
+    const goldPts: THREE.Vector3[] = [];
+    const lobeCenter = new THREE.Vector2(0.22, 0.56);
+    for (let i = 0; i <= 14; i++) {
+      const u = 0.14 + (i / 14) * 0.22;
+      const p = primaryCurve.getPointAt(u);
+      const dir = new THREE.Vector2(p.x - lobeCenter.x, p.y - lobeCenter.y).normalize();
+      goldPts.push(new THREE.Vector3(p.x + dir.x * 0.25, p.y + dir.y * 0.25, p.z + 0.08));
+    }
+    const goldCurve = new THREE.CatmullRomCurve3(goldPts, false, "centripetal");
+    const goldGeo = new THREE.TubeGeometry(goldCurve, 72, 0.011, 12, false);
+
+    return { primaryGeo, blueGeo, ivoryGeo, goldGeo };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      geometries.primaryGeo.dispose();
+      geometries.blueGeo.dispose();
+      geometries.ivoryGeo.dispose();
+      geometries.goldGeo.dispose();
+    };
+  }, [geometries]);
 
   useFrame((state, delta) => {
     if (reducedMotion || !rootRef.current) return;
@@ -144,53 +346,31 @@ const SculptureRig: React.FC<SculptureProps> = ({
     const dt = Math.min(delta, 0.05);
     const t = state.clock.getElapsedTime();
 
-    // Smooth entrance settle (0 -> 1)
-    settleRef.current = THREE.MathUtils.damp(settleRef.current, 1, 2.8, dt);
+    settleRef.current = THREE.MathUtils.damp(settleRef.current, 1, 2.4, dt);
     const settle = settleRef.current;
 
     const px = pointerRef.current.x;
     const py = pointerRef.current.y;
     const scrollP = scrollProgressRef.current;
 
-    // Resting pose + pointer parallax + scroll choreography (~24deg rotation & subtle lift)
-    const targetRotY = -0.16 + px * 0.14 + scrollP * 0.42 + (1 - settle) * -0.5;
-    const targetRotX = 0.06 - py * 0.09 - scrollP * 0.14;
-    const targetY = 0.06 + Math.sin(t * 0.72) * 0.045 + scrollP * 0.38;
-    const targetScale = 0.92 + settle * 0.08;
+    // Slow ambient sway + gentle pointer tilt + gradual scroll elevation & turn
+    const gentleSway = Math.sin(t * 0.28) * 0.055;
+    const gentleFloat = Math.sin(t * 0.45) * 0.032;
 
-    rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, 4.2, dt);
-    rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, 4.2, dt);
-    rootRef.current.position.y = THREE.MathUtils.damp(rootRef.current.position.y, targetY, 4.2, dt);
-    rootRef.current.scale.setScalar(THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 4.2, dt));
+    const targetRotY = restRotY + gentleSway + px * 0.085 + scrollP * 0.34 + (1 - settle) * -0.22;
+    const targetRotX = restRotX - py * 0.05 - scrollP * 0.08;
+    const targetX = restX - scrollP * (isWideDesktop ? 0.22 : 0);
+    const targetY = restY + gentleFloat + scrollP * 0.32;
+    const targetScale = (restScale - 0.05 + settle * 0.05) * (1 - scrollP * 0.08);
 
-    // Secondary organic micro-motion on distinct sculptural layers
-    if (goldRingOuterRef.current) {
-      goldRingOuterRef.current.rotation.z = 0.42 + Math.sin(t * 0.45) * 0.06;
-      goldRingOuterRef.current.rotation.y = -0.35 + t * 0.08;
-    }
-    if (goldRingInnerRef.current) {
-      goldRingInnerRef.current.rotation.x = 0.72 + Math.cos(t * 0.5) * 0.08;
-      goldRingInnerRef.current.rotation.z = -0.28 - t * 0.06;
-    }
-    if (foregroundCurlRef.current) {
-      foregroundCurlRef.current.position.x = THREE.MathUtils.damp(
-        foregroundCurlRef.current.position.x,
-        px * 0.18 + scrollP * 0.35,
-        4.8,
-        dt
-      );
-      foregroundCurlRef.current.position.y = THREE.MathUtils.damp(
-        foregroundCurlRef.current.position.y,
-        -py * 0.12 + Math.sin(t * 0.9 + 1.1) * 0.05,
-        4.8,
-        dt
-      );
-    }
-    if (lilacGlassRef.current) {
-      lilacGlassRef.current.rotation.z = Math.sin(t * 0.55) * 0.025;
-    }
-    if (ribbonRef.current) {
-      ribbonRef.current.rotation.y = Math.cos(t * 0.48) * 0.03;
+    rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, 3.6, dt);
+    rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, 3.6, dt);
+    rootRef.current.position.x = THREE.MathUtils.damp(rootRef.current.position.x, targetX, 3.6, dt);
+    rootRef.current.position.y = THREE.MathUtils.damp(rootRef.current.position.y, targetY, 3.6, dt);
+    rootRef.current.scale.setScalar(THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 3.6, dt));
+
+    if (secondaryGroupRef.current) {
+      secondaryGroupRef.current.rotation.z = Math.sin(t * 0.34) * 0.012;
     }
   });
 
@@ -198,234 +378,116 @@ const SculptureRig: React.FC<SculptureProps> = ({
 
   return (
     <>
-      {/* Studio Environment Lightformers (zero external HDRI fetch) */}
       <Environment resolution={256} frames={1}>
         <Lightformer
           form="rect"
-          intensity={isDark ? 1.8 : 2.8}
-          color="#F5F3E7"
-          scale={[10, 6, 1]}
-          position={[0, 5, 2]}
+          intensity={isDark ? 1.0 : 1.35}
+          color="#FAF8F0"
+          scale={[14, 9, 1]}
+          position={[-2, 6, 3]}
           rotation={[Math.PI / 2, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={isDark ? 3.2 : 4.0}
+          intensity={isDark ? 1.3 : 1.75}
           color="#FFFFFF"
-          scale={[4, 8, 1]}
-          position={[-5, 2, 4]}
+          scale={[8, 9, 1]}
+          position={[-6, 3, 4]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.4}
-          color="#7B8B9B"
-          scale={[6, 6, 1]}
-          position={[6, 1, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={2.8}
-          color="#D3C187"
-          scale={[3, 3, 1]}
-          position={[2, 4, -3]}
+          intensity={1.35}
+          color="#D5E2EE"
+          scale={[8, 7, 1]}
+          position={[6, 2, -3]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={1.4}
-          color="#9D779B"
-          scale={[8, 4, 1]}
-          position={[0, -4, 1]}
+          intensity={0.85}
+          color="#F1EEDF"
+          scale={[10, 6, 1]}
+          position={[0, -5, 2]}
           rotation={[-Math.PI / 2, 0, 0]}
         />
       </Environment>
 
-      {/* Studio Key, Cool Fill & Lunar Gold Rim Lighting */}
-      <ambientLight intensity={isDark ? 0.45 : 0.75} color="#F5F3E7" />
+      <ambientLight intensity={isDark ? 0.34 : 0.46} color="#F5F3E7" />
+      <hemisphereLight args={["#FAF8F0", "#9FB2C5", isDark ? 0.26 : 0.36]} />
       <directionalLight
-        position={[-4, 6, 5]}
-        intensity={isDark ? 1.6 : 2.1}
-        color="#FFFDF7"
+        position={[-4.5, 5.5, 4.5]}
+        intensity={isDark ? 1.45 : 1.82}
+        color="#FFFDF8"
         castShadow
       />
-      <directionalLight position={[5, 2, 3]} intensity={1.15} color="#B8C8DA" />
-      <pointLight position={[1.5, 2.5, -2.5]} intensity={2.2} color="#D3C187" distance={10} />
-      <pointLight position={[-2.2, -1.2, 2.5]} intensity={1.3} color="#C9A8C7" distance={8} />
+      <directionalLight position={[4.5, 3.0, -4.2]} intensity={1.25} color="#DCE8F4" />
+      <directionalLight position={[1.5, -3.5, 2.5]} intensity={0.42} color="#F1EEDF" />
 
-      {/* Main Sculptural Composition */}
-      <group ref={rootRef} position={[0.15, 0.06, 0]} rotation={[0.06, -0.16, 0]}>
-        {/* 1. Matte Stardust Ceramic Arch */}
-        <group ref={archGroupRef}>
-          <mesh geometry={ceramicArch.tubeGeo} castShadow receiveShadow>
-            <meshPhysicalMaterial
-              color={isDark ? "#9D95B8" : "#CAC4DB"}
-              roughness={0.68}
-              metalness={0.04}
-              clearcoat={0.14}
-              clearcoatRoughness={0.5}
-              sheen={0.55}
-              sheenRoughness={0.65}
-              sheenColor="#F5F3E7"
-            />
-          </mesh>
-          <mesh geometry={ceramicArch.startCap} position={ceramicArch.startPos} castShadow>
-            <meshPhysicalMaterial
-              color={isDark ? "#9D95B8" : "#CAC4DB"}
-              roughness={0.68}
-              metalness={0.04}
-              clearcoat={0.14}
-            />
-          </mesh>
-          <mesh geometry={ceramicArch.endCap} position={ceramicArch.endPos} castShadow>
-            <meshPhysicalMaterial
-              color={isDark ? "#9D95B8" : "#CAC4DB"}
-              roughness={0.68}
-              metalness={0.04}
-              clearcoat={0.14}
-            />
-          </mesh>
-        </group>
-
-        {/* 2. Flowing Pearlescent Silk Ribbon */}
-        <mesh ref={ribbonRef} geometry={silkRibbonGeo} castShadow receiveShadow>
+      <group ref={rootRef} position={[restX, restY, 0]} rotation={[restRotX, restRotY, 0]} scale={restScale}>
+        {/* 1. Primary Focal Loop — Soft Lavender Satin (#C9B8D9) */}
+        <mesh geometry={geometries.primaryGeo} castShadow receiveShadow>
           <meshPhysicalMaterial
-            color="#F5F3E7"
-            roughness={0.22}
-            metalness={0.08}
-            iridescence={0.85}
-            iridescenceIOR={1.38}
-            clearcoat={0.92}
-            clearcoatRoughness={0.14}
-            sheen={0.65}
-            sheenColor="#CAC4DB"
+            color={isDark ? "#B7A3C9" : "#C9B8D9"}
+            roughness={0.34}
+            metalness={0.03}
+            clearcoat={0.36}
+            clearcoatRoughness={0.32}
+            sheen={0.58}
+            sheenRoughness={0.52}
+            sheenColor="#F5F3E7"
           />
         </mesh>
 
-        {/* 3. Translucent Cosmic Lilac Refractive Glass Arc */}
-        <group ref={lilacGlassRef}>
-          <mesh geometry={lilacGlassArc.tubeGeo} castShadow>
+        {/* Secondary Complementary Ribbons */}
+        <group ref={secondaryGroupRef}>
+          {/* 2. Muted Blue Ribbon — Soft Matte Ceramic (#B8C9D8) */}
+          <mesh geometry={geometries.blueGeo} castShadow receiveShadow>
             <meshPhysicalMaterial
-              color="#EFEAF6"
-              transmission={0.9}
-              thickness={1.25}
-              ior={1.48}
-              roughness={0.07}
-              attenuationColor="#9D779B"
-              attenuationDistance={1.75}
-              clearcoat={1}
-              clearcoatRoughness={0.05}
-              specularIntensity={1}
+              color={isDark ? "#9FB4C7" : "#B8C9D8"}
+              roughness={0.56}
+              metalness={0.02}
+              clearcoat={0.14}
+              clearcoatRoughness={0.48}
+              sheen={0.25}
+              sheenRoughness={0.62}
+              sheenColor="#FFFFFF"
             />
           </mesh>
-          <mesh geometry={lilacGlassArc.startCap} position={lilacGlassArc.startPos}>
+
+          {/* 3. Warm Ivory Ribbon — Satin Pearl (#F1EEDF) */}
+          <mesh geometry={geometries.ivoryGeo} castShadow receiveShadow>
             <meshPhysicalMaterial
-              color="#EFEAF6"
-              transmission={0.9}
-              thickness={0.8}
-              ior={1.48}
-              roughness={0.07}
-              attenuationColor="#9D779B"
-              attenuationDistance={1.75}
-              clearcoat={1}
-            />
-          </mesh>
-          <mesh geometry={lilacGlassArc.endCap} position={lilacGlassArc.endPos}>
-            <meshPhysicalMaterial
-              color="#EFEAF6"
-              transmission={0.9}
-              thickness={0.8}
-              ior={1.48}
-              roughness={0.07}
-              attenuationColor="#9D779B"
-              attenuationDistance={1.75}
-              clearcoat={1}
+              color="#F1EEDF"
+              roughness={0.28}
+              metalness={0.04}
+              clearcoat={0.44}
+              clearcoatRoughness={0.26}
+              iridescence={0.16}
+              iridescenceIOR={1.3}
+              sheen={0.4}
+              sheenColor="#FFFFFF"
             />
           </mesh>
         </group>
 
-        {/* 4. Foreground Heavenly Blue Refractive Glass Curl */}
-        <group ref={foregroundCurlRef}>
-          <mesh geometry={blueGlassCurl.tubeGeo} castShadow>
-            <meshPhysicalMaterial
-              color="#EAF0F6"
-              transmission={0.92}
-              thickness={1.15}
-              ior={1.46}
-              roughness={0.09}
-              attenuationColor="#7B8B9B"
-              attenuationDistance={1.9}
-              clearcoat={1}
-              clearcoatRoughness={0.06}
-            />
-          </mesh>
-          <mesh geometry={blueGlassCurl.startCap} position={blueGlassCurl.startPos}>
-            <meshPhysicalMaterial
-              color="#EAF0F6"
-              transmission={0.92}
-              thickness={0.75}
-              ior={1.46}
-              roughness={0.09}
-              attenuationColor="#7B8B9B"
-              attenuationDistance={1.9}
-              clearcoat={1}
-            />
-          </mesh>
-          <mesh geometry={blueGlassCurl.endCap} position={blueGlassCurl.endPos}>
-            <meshPhysicalMaterial
-              color="#EAF0F6"
-              transmission={0.92}
-              thickness={0.75}
-              ior={1.46}
-              roughness={0.09}
-              attenuationColor="#7B8B9B"
-              attenuationDistance={1.9}
-              clearcoat={1}
-            />
-          </mesh>
-        </group>
-
-        {/* 5. Brushed Lunar Gold Metallic Filigree Rings */}
-        <mesh
-          ref={goldRingOuterRef}
-          position={[-0.12, 0.28, 0.04]}
-          rotation={[0.42, -0.35, 0.38]}
-          scale={[1.24, 0.88, 1]}
-          castShadow
-        >
-          <torusGeometry args={[1.12, 0.022, 24, 150]} />
+        {/* 4. Subtle Champagne Gold Crest Accent (#D8C794) */}
+        <mesh geometry={geometries.goldGeo}>
           <meshStandardMaterial
-            color="#D3C187"
-            metalness={0.92}
-            roughness={0.19}
-            envMapIntensity={1.6}
-          />
-        </mesh>
-
-        <mesh
-          ref={goldRingInnerRef}
-          position={[0.36, -0.22, 0.28]}
-          rotation={[0.72, 0.4, -0.28]}
-          castShadow
-        >
-          <torusGeometry args={[0.56, 0.015, 20, 110]} />
-          <meshStandardMaterial
-            color="#D3C187"
-            metalness={0.92}
-            roughness={0.22}
-            envMapIntensity={1.5}
+            color="#D8C794"
+            metalness={0.78}
+            roughness={0.32}
+            envMapIntensity={1.05}
           />
         </mesh>
       </group>
 
-      {/* Soft grounded shadow beneath the floating sculpture */}
       <ContactShadows
-        position={[0.15, -1.52, 0]}
-        opacity={isDark ? 0.45 : 0.26}
-        scale={7.2}
-        blur={2.4}
-        far={3.6}
+        position={[restX, -1.56, 0]}
+        opacity={isDark ? 0.34 : 0.18}
+        scale={6.4}
+        blur={2.8}
+        far={3.4}
         resolution={256}
         color={isDark ? "#05070C" : "#2A3853"}
       />
@@ -443,69 +505,11 @@ class WebGLErrorBoundary extends Component<
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.warn("Agami 3D fallback activated:", error.message, info.componentStack);
-  }
-
   render() {
     if (this.state.hasError) return this.props.fallback;
     return this.props.children;
   }
 }
-
-const StaticSculptureFallback: React.FC<{ theme: "light" | "dark" }> = ({ theme }) => {
-  const isDark = theme === "dark";
-  return (
-    <div className="sculpture-fallback" aria-hidden="true">
-      <svg viewBox="0 0 520 460" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="ceramicArchGrad" x1="150" y1="60" x2="360" y2="390" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isDark ? "#9D95B8" : "#D6D1E6"} />
-            <stop offset="100%" stopColor={isDark ? "#6F688A" : "#B8B0CF"} />
-          </linearGradient>
-          <linearGradient id="lilacGlassGrad" x1="60" y1="320" x2="400" y2="140" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#9D779B" stopOpacity="0.72" />
-            <stop offset="55%" stopColor="#EFEAF6" stopOpacity="0.82" />
-            <stop offset="100%" stopColor="#7B8B9B" stopOpacity="0.65" />
-          </linearGradient>
-          <linearGradient id="pearlRibbonGrad" x1="120" y1="240" x2="420" y2="90" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5F3E7" />
-            <stop offset="50%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#CAC4DB" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="260" cy="405" rx="165" ry="20" fill={isDark ? "#0A0E17" : "#2A3853"} opacity="0.14" />
-        <path
-          d="M175 375 V185 C175 100 345 100 345 185 V375"
-          stroke="url(#ceramicArchGrad)"
-          strokeWidth="56"
-          strokeLinecap="round"
-        />
-        <ellipse
-          cx="225"
-          cy="215"
-          rx="115"
-          ry="118"
-          transform="rotate(-18 225 215)"
-          stroke="#D3C187"
-          strokeWidth="4.5"
-        />
-        <path
-          d="M95 340 C95 210 215 170 295 215 C365 255 415 210 435 120"
-          stroke="url(#pearlRibbonGrad)"
-          strokeWidth="36"
-          strokeLinecap="round"
-        />
-        <path
-          d="M92 336 C90 220 185 160 275 188 C360 215 390 285 455 245"
-          stroke="url(#lilacGlassGrad)"
-          strokeWidth="42"
-          strokeLinecap="round"
-        />
-      </svg>
-    </div>
-  );
-};
 
 interface SurrealSculptureCanvasProps {
   theme: "light" | "dark";
@@ -520,6 +524,36 @@ export const SurrealSculptureScene: React.FC<SurrealSculptureCanvasProps> = ({
   pointerRef,
   scrollProgressRef,
 }) => {
+  const webglAvailable = useMemo(() => canUseWebGL(), []);
+  const [contextLost, setContextLost] = useState(false);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+
+  const handleContextLost = useCallback((e: Event) => {
+    e.preventDefault();
+    setContextLost(true);
+  }, []);
+
+  const handleContextRestored = useCallback(() => {
+    setContextLost(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      const el = canvasElRef.current;
+      if (!el) return;
+      el.removeEventListener("webglcontextlost", handleContextLost);
+      el.removeEventListener("webglcontextrestored", handleContextRestored);
+    };
+  }, [handleContextLost, handleContextRestored]);
+
+  if (!webglAvailable || contextLost) {
+    return (
+      <div className="hero-sculpture-stage" aria-hidden="true">
+        <StaticSculptureFallback theme={theme} />
+      </div>
+    );
+  }
+
   return (
     <div className="hero-sculpture-stage" aria-hidden="true">
       <WebGLErrorBoundary fallback={<StaticSculptureFallback theme={theme} />}>
@@ -528,9 +562,19 @@ export const SurrealSculptureScene: React.FC<SurrealSculptureCanvasProps> = ({
             shadows="soft"
             dpr={[1, 1.75]}
             frameloop={reducedMotion ? "demand" : "always"}
-            camera={{ position: [0.2, 0.15, 5.1], fov: 37 }}
+            camera={{ position: [0, 0.04, 5.1], fov: 38 }}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             style={{ width: "100%", height: "100%", display: "block" }}
+            onCreated={({ gl }) => {
+              const el = gl.domElement;
+              if (canvasElRef.current && canvasElRef.current !== el) {
+                canvasElRef.current.removeEventListener("webglcontextlost", handleContextLost);
+                canvasElRef.current.removeEventListener("webglcontextrestored", handleContextRestored);
+              }
+              canvasElRef.current = el;
+              el.addEventListener("webglcontextlost", handleContextLost, false);
+              el.addEventListener("webglcontextrestored", handleContextRestored, false);
+            }}
           >
             <SculptureRig
               theme={theme}

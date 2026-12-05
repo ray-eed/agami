@@ -1,7 +1,7 @@
-export type SscHscStage = "choosing" | "studying" | "completed";
-export type SscHscGroup = "science" | "business" | "humanities" | "other" | "unsure";
+export type AcademicStage = "exploring" | "studying" | "transitioning";
+export type AcademicGroup = "science" | "business" | "humanities" | "other" | "unsure";
 
-export interface SscHscSector {
+export interface AcademicSector {
   id: string;
   nameEn: string;
   nameBn: string;
@@ -13,14 +13,18 @@ export interface SscHscSector {
   skillsBn: string[];
   subjectsEn: string;
   subjectsBn: string;
-  overlappingGroups: SscHscGroup[];
+  overlappingGroups: AcademicGroup[];
   creativeLink?: boolean;
   lessonIds: string[];
   nextStepsEn: string;
   nextStepsBn: string;
 }
 
-export const SSC_HSC_SECTORS: SscHscSector[] = [
+export type SscHscStage = AcademicStage;
+export type SscHscGroup = AcademicGroup;
+export type SscHscSector = AcademicSector;
+
+export const ACADEMIC_SECTORS: AcademicSector[] = [
   {
     id: "stem-research",
     nameEn: "Science, Technology, Engineering & Research",
@@ -150,8 +154,8 @@ export const SSC_HSC_SECTORS: SscHscSector[] = [
     rolesBn: ["সাংবাদিক", "উন্নয়ন যোগাযোগ কর্মকর্তা", "তথ্যচিত্র নির্মাতা", "জনসংযোগ বিশেষজ্ঞ"],
     skillsEn: ["Source verification", "Storytelling", "Interview & public speaking"],
     skillsBn: ["তথ্য যাচাই", "গল্প বলা", "সাক্ষাৎকার ও উপস্থাপনা"],
-    subjectsEn: "Welcomes students from all SSC/HSC groups with strong writing and curiosity.",
-    subjectsBn: "লেখালেখি ও কৌতূহল থাকলে যেকোনো SSC/HSC বিভাগ থেকেই এই খাতে আসা যায়।",
+    subjectsEn: "Welcomes learners from all academic study backgrounds with strong writing and curiosity.",
+    subjectsBn: "লেখালেখি ও কৌতূহল থাকলে যেকোনো একাডেমিক পটভূমি থেকেই এই খাতে আসা যায়।",
     overlappingGroups: ["humanities", "business", "science", "other", "unsure"],
     creativeLink: true,
     lessonIds: ["creative-writing-1", "digital-rights-1"],
@@ -194,3 +198,5 @@ export const SSC_HSC_SECTORS: SscHscSector[] = [
     nextStepsBn: "গণিত ও ডিজিটাল নিরাপত্তার ভিত্তি মজবুত করুন এবং ছোট একটি ডিজিটাল প্রজেক্ট তৈরি করে দেখুন।",
   },
 ];
+
+export const SSC_HSC_SECTORS = ACADEMIC_SECTORS;

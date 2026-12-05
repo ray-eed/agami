@@ -1,8 +1,7 @@
 import React, { useEffect } from "react";
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
-import { AppProvider, useApp } from "./context/AppContext";
+import { AppProvider } from "./context/AppContext";
 import { VoiceProvider, useVoiceContext } from "./context/VoiceContext";
-import { Sidebar } from "./components/layout/Sidebar";
 import { TopHeader } from "./components/layout/TopHeader";
 import { MobileNav } from "./components/layout/MobileNav";
 import { Footer } from "./components/layout/Footer";
@@ -17,30 +16,20 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { InfoPage } from "./pages/InfoPage";
 
 const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { stop } = useVoiceContext();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     stop();
-  }, [pathname, stop]);
+  }, [pathname, search, stop]);
   return null;
 };
 
 const AppShell: React.FC = () => {
-  const { state } = useApp();
-  const { pathname } = useLocation();
-  const isRight = state.prefs.sidebarPosition === "right";
-  const isEditorialHome = pathname === "/";
-
   return (
-    <div
-      className={`app-shell ${isRight ? "app-shell--sidebar-right" : ""} ${
-        isEditorialHome ? "app-shell--editorial-home" : ""
-      }`}
-    >
-      <Sidebar />
+    <div className="app-shell">
       <div className="app-content-column">
-        <TopHeader isEditorialHome={isEditorialHome} />
+        <TopHeader />
         <main id="main-content" className="site-main" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<HomePage />} />

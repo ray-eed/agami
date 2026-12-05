@@ -177,7 +177,7 @@ export const ProfilePage: React.FC = () => {
 
                 <label>
                   <span className="field-label">
-                    {isBn ? "SSC/HSC বিভাগ (প্রযোজ্য হলে)" : "SSC/HSC group (where relevant)"}
+                    {isBn ? "একাডেমিক বিভাগ / ক্ষেত্র (প্রযোজ্য হলে)" : "Academic background / group (optional)"}
                   </span>
                   <select
                     className="select"
@@ -484,10 +484,10 @@ export const ProfilePage: React.FC = () => {
               )}
             </div>
 
-            {/* Group 3 & 4: Appearance & Layout */}
+            {/* Group 3: Appearance */}
             <div className="card">
               <h2 style={{ fontSize: "1.25rem", marginBottom: 8 }}>
-                {isBn ? "৩. দৃশ্যমান থিম ও ৪. লেআউট" : "3. Appearance & 4. Layout"}
+                {isBn ? "৩. দৃশ্যমান থিম (Appearance)" : "3. Appearance"}
               </h2>
 
               <div className="settings-group">
@@ -514,60 +514,6 @@ export const ProfilePage: React.FC = () => {
                       onClick={() => setPref("theme", "dark")}
                     >
                       {isBn ? "ডার্ক" : "Dark"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="settings-row">
-                  <div>
-                    <strong>{isBn ? "সাইডবার অবস্থান" : "Sidebar position"}</strong>
-                    <div className="muted" style={{ fontSize: "0.84rem" }}>
-                      {isBn ? "ডেস্কটপে সাইডবার বামে বা ডানে রাখুন।" : "Position the desktop sidebar on the left or right."}
-                    </div>
-                  </div>
-                  <div className="pill-toggle-group">
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.sidebarPosition === "left" ? "is-active" : ""}`}
-                      aria-pressed={prefs.sidebarPosition === "left"}
-                      onClick={() => setPref("sidebarPosition", "left")}
-                    >
-                      {isBn ? "বামে (Left)" : "Left"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.sidebarPosition === "right" ? "is-active" : ""}`}
-                      aria-pressed={prefs.sidebarPosition === "right"}
-                      onClick={() => setPref("sidebarPosition", "right")}
-                    >
-                      {isBn ? "ডানে (Right)" : "Right"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="settings-row">
-                  <div>
-                    <strong>{isBn ? "সাইডবার প্রসারণ" : "Sidebar width"}</strong>
-                    <div className="muted" style={{ fontSize: "0.84rem" }}>
-                      {isBn ? "ডেস্কটপ মেনু পূর্ণ বা সংকুচিত রাখুন।" : "Keep the desktop sidebar expanded or collapsed."}
-                    </div>
-                  </div>
-                  <div className="pill-toggle-group">
-                    <button
-                      type="button"
-                      className={`pill-toggle ${!prefs.sidebarCollapsed ? "is-active" : ""}`}
-                      aria-pressed={!prefs.sidebarCollapsed}
-                      onClick={() => setPref("sidebarCollapsed", false)}
-                    >
-                      {isBn ? "প্রসারিত" : "Expanded"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`pill-toggle ${prefs.sidebarCollapsed ? "is-active" : ""}`}
-                      aria-pressed={prefs.sidebarCollapsed}
-                      onClick={() => setPref("sidebarCollapsed", true)}
-                    >
-                      {isBn ? "সংকুচিত" : "Collapsed"}
                     </button>
                   </div>
                 </div>

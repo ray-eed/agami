@@ -9,10 +9,10 @@ export const MobileNav: React.FC = () => {
 
   const items: { to: string; label: string; icon: NavRouteKey; end?: boolean }[] = [
     { to: "/", label: isBn ? "হোম" : "Home", icon: "home", end: true },
-    { to: "/explore", label: isBn ? "এক্সপ্লোর" : "Explore", icon: "explore" },
-    { to: "/ask", label: isBn ? "আগামী" : "Ask", icon: "ask" },
-    { to: "/my-learning", label: isBn ? "শেখা" : "Learning", icon: "mylearning" },
-    { to: "/guide", label: isBn ? "সহায়িকা" : "Guide", icon: "guide" },
+    { to: "/explore", label: isBn ? "অন্বেষণ" : "Explore", icon: "explore" },
+    { to: "/ask", label: isBn ? "জিজ্ঞাসা" : "Ask", icon: "ask" },
+    { to: "/my-learning", label: isBn ? "আমার শেখা" : "Learning", icon: "mylearning" },
+    { to: "/guide", label: isBn ? "নির্দেশিকা" : "Guide", icon: "guide" },
   ];
 
   return (

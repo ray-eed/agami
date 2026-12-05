@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { AgamiLogo } from "../icons/AgamiLogo";
@@ -6,17 +6,32 @@ import { AccessibilityIcon, NavIcon } from "../icons/DomainIcons";
 import { ProfileMenu } from "../account/ProfileMenu";
 import { ReadingAccessibilityPanel } from "../accessibility/ReadingAccessibilityPanel";
 
-interface TopHeaderProps {
-  isEditorialHome?: boolean;
-}
-
-export const TopHeader: React.FC<TopHeaderProps> = ({ isEditorialHome = false }) => {
+export const TopHeader: React.FC = () => {
   const { state, setPref } = useApp();
   const { lang, theme } = state.prefs;
   const isBn = lang === "bn";
   const [a11yOpen, setA11yOpen] = useState(false);
+  const a11yAnchorRef = useRef<HTMLDivElement>(null);
 
-  const editorialLinks = [
+  useEffect(() => {
+    if (!a11yOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (a11yAnchorRef.current && !a11yAnchorRef.current.contains(e.target as Node)) {
+        setA11yOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setA11yOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [a11yOpen]);
+
+  const navLinks = [
     { to: "/", label: isBn ? "হোম" : "Home", end: true },
     { to: "/explore", label: isBn ? "শেখা অন্বেষণ" : "Explore Learning" },
     { to: "/ask", label: isBn ? "আগামিকে জিজ্ঞাসা" : "Ask Agami" },
@@ -25,18 +40,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ isEditorialHome = false })
   ];
 
   return (
-    <header className={`site-header ${isEditorialHome ? "site-header--editorial" : ""}`}>
+    <header className="site-header site-header--unified">
       <a href="#main-content" className="skip-link">
         {isBn ? "মূল বিষয়বস্তুতে যান" : "Skip to main content"}
       </a>
 
       <div className="header-inner">
         <div className="header-left">
-          <NavLink
-            to="/"
-            className={`brand-link ${isEditorialHome ? "editorial-brand" : "mobile-brand"}`}
-            aria-label="Agami — Skills for Life"
-          >
+          <NavLink to="/" className="brand-link" aria-label="Agami — Skills for Life">
             <AgamiLogo size={34} />
             <span className="brand-text">
               <span className="brand-name">
@@ -45,28 +56,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ isEditorialHome = false })
               </span>
             </span>
           </NavLink>
-
-          {!isEditorialHome && (
-            <span className="header-page-label">
-              {isBn ? "আগামী · জীবনের জন্য দক্ষতা" : "Agami · Skills for Life"}
-            </span>
-          )}
         </div>
 
-        {isEditorialHome && (
-          <nav className="editorial-nav" aria-label={isBn ? "প্রধান নেভিগেশন" : "Primary navigation"}>
-            {editorialLinks.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => `editorial-nav-link ${isActive ? "is-active" : ""}`}
-              >
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        )}
+        <nav className="editorial-nav" aria-label={isBn ? "প্রধান নেভিগেশন" : "Primary navigation"}>
+          {navLinks.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `editorial-nav-link ${isActive ? "is-active" : ""}`}
+            >
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
 
         <div className="header-actions">
           {/* Language switcher */}
@@ -80,7 +83,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ isEditorialHome = false })
           </button>
 
           {/* Reading & Accessibility quick panel */}
-          <div className="popover-anchor">
+          <div className="popover-anchor" ref={a11yAnchorRef}>
             <button
               type="button"
               className="header-pill-btn"

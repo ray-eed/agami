@@ -11,16 +11,16 @@ export const GuidedTour: React.FC = () => {
   const steps = isBn
     ? [
         {
-          title: "১. কাস্টমাইজযোগ্য সাইডবার নেভিগেশন",
-          body: "বাম বা ডান পাশের সাইডবার থেকে হোম, এক্সপ্লোর, আগামীকে জিজ্ঞাসা, আমার শেখা, ব্যবহার নির্দেশিকা ও প্রোফাইলে সহজে যান। প্রোফাইল থেকে সাইডবারের অবস্থান পরিবর্তন করা যায়।",
+          title: "১. সমন্বিত শীর্ষ নেভিগেশন বার",
+          body: "উপরের নেভিগেশন বার থেকে যেকোনো পাতায় বসেই হোম, এক্সপ্লোর, আগামীকে জিজ্ঞাসা, আমার শেখা, নির্দেশিকা ও প্রোফাইলে সহজে যান।",
         },
         {
           title: "২. বাংলা-প্রথম অভিজ্ঞতা ও পড়া নিয়ন্ত্রণ",
           body: "উপরের হেডার থেকে যেকোনো সময় বাংলা ও ইংরেজি পরিবর্তন করুন এবং 'পড়া ও সুবিধা' বাটন থেকে জুম, লেখার আকার, লাইনের দূরত্ব ও লিংক হাইলাইট নিয়ন্ত্রণ করুন।",
         },
         {
-          title: "৩. স্পিচ কোচ ও SSC/HSC খাত অন্বেষণ",
-          body: "আগামী অংশে গিয়ে ইথোস/পাথোস/লোগোস শিখুন, আত্মবিশ্বাস-ভিত্তিক ক্যারিয়ার ম্যাচার ব্যবহার করুন এবং বাংলাদেশের SSC/HSC পরবর্তী খাতসমূহ দেখুন।",
+          title: "৩. স্পিচ কোচ ও একাডেমিক এক্সপ্লোরার",
+          body: "আগামী অংশে গিয়ে ইথোস/পাথোস/লোগোস শিখুন, আত্মবিশ্বাস-ভিত্তিক ক্যারিয়ার ম্যাচার ব্যবহার করুন এবং একাডেমিক এক্সপ্লোরারে বিষয়, পটভূমি ও শিক্ষার পথ অন্বেষণ করুন।",
         },
         {
           title: "৪. ডেমো প্রোফাইল ও অগ্রগতি সংরক্ষণ",
@@ -29,16 +29,16 @@ export const GuidedTour: React.FC = () => {
       ]
     : [
         {
-          title: "1. Collapsible Left/Right Sidebar",
-          body: "Navigate between Home, Explore Learning, Ask Agami, My Learning, User Guide, and Profile. Dock the sidebar Left or Right anytime.",
+          title: "1. Unified Top Navigation",
+          body: "Move smoothly between Home, Explore Learning, Ask Agami, My Learning, User Guide, and Profile from the persistent top navigation bar on desktop, or the bottom bar on mobile.",
         },
         {
           title: "2. Language & Reading Controls",
           body: "Switch between Bangla and English from the top header, and use the Reading button for App Zoom, Text Size, Line Height, High Contrast, and Highlight Links.",
         },
         {
-          title: "3. Speech Coach & SSC/HSC Exploration",
-          body: "Inside Ask Agami, practise ethos/pathos/logos, run confidence-aware career exploration, and browse Bangladesh SSC/HSC career sectors.",
+          title: "3. Speech Coach & Academic Explorer",
+          body: "Inside Ask Agami, practise ethos/pathos/logos, run confidence-aware career exploration, and browse academic areas, related subjects, and study pathways in Academic Explorer.",
         },
         {
           title: "4. Top-Right Avatar & Demo Profile",

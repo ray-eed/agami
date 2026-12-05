@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { Lang, UI_COPY } from "../../data/i18n";
 import { SearchBar, SearchSuggestionItem } from "../common/SearchBar";
+import { StaticSculptureFallback } from "../common/SculpturalAccents";
 import { ArrowRightIcon, SparkIcon } from "../icons/DomainIcons";
 
 const SurrealSculptureScene = lazy(() =>
@@ -81,13 +82,12 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   }, [reducedMotion]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (reducedMotion || !heroRef.current) return;
+    if (reducedMotion || e.pointerType === "touch" || !heroRef.current) return;
     const rect = heroRef.current.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
     pointerRef.current = { x: nx, y: ny };
 
-    // Subtle counter-depth micro-parallax on the integrated floating UI card
     if (floatCardRef.current) {
       floatCardRef.current.style.transform = `translate3d(${(-nx * 8).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
     }
@@ -98,6 +98,11 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
     if (floatCardRef.current) {
       floatCardRef.current.style.transform = "translate3d(0px, 0px, 0)";
     }
+  };
+
+  const handleScrollExplore = () => {
+    const target = document.getElementById("domains-section");
+    target?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   };
 
   const preview: HeroFeaturedPreview = featuredPreview || {
@@ -115,14 +120,35 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   return (
     <section
       ref={heroRef}
-      className="band band--hero hero-hybrid"
+      className="band band--hero hero-hybrid hero-immersive"
       aria-label="Agami hero"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      <div className="container">
+      {/* Layer A + B — Full-Viewport Surreal 3D Backdrop Stage */}
+      <div className="hero-canvas-backdrop">
+        <Suspense
+          fallback={
+            <div className="hero-sculpture-stage" aria-hidden="true">
+              <StaticSculptureFallback theme={state.prefs.theme} />
+            </div>
+          }
+        >
+          <SurrealSculptureScene
+            theme={state.prefs.theme}
+            reducedMotion={reducedMotion}
+            pointerRef={pointerRef}
+            scrollProgressRef={scrollProgressRef}
+          />
+        </Suspense>
+      </div>
+
+      {/* Soft readable scrim behind left-side typography on desktop */}
+      <div className="hero-readability-scrim" aria-hidden="true" />
+
+      {/* Layer C — Readable Foreground Content & Integrated Floating Journey Card */}
+      <div className="container hero-foreground-container">
         <div className="hero-editorial">
-          {/* Layer C — Conventional Editorial Interface Column */}
           <div className="hero-copy-col">
             <div className="hero-eyebrow-pill">
               <span className="eyebrow-dot" aria-hidden="true" />
@@ -195,17 +221,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
             )}
           </div>
 
-          {/* Layer A + B — Surreal Real-Time 3D Sculpture + Integrated Floating Journey Card */}
           <div className="hero-stage-col">
-            <Suspense fallback={<div className="hero-sculpture-stage" aria-hidden="true" />}>
-              <SurrealSculptureScene
-                theme={state.prefs.theme}
-                reducedMotion={reducedMotion}
-                pointerRef={pointerRef}
-                scrollProgressRef={scrollProgressRef}
-              />
-            </Suspense>
-
             <div
               ref={floatCardRef}
               className="hero-floating-card"
@@ -257,6 +273,20 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Bottom scroll cue for desktop full-screen discovery */}
+      <button
+        type="button"
+        className="hero-scroll-cue"
+        onClick={handleScrollExplore}
+        aria-label={isBn ? "নিচে স্ক্রল করে শিক্ষার ক্ষেত্র দেখুন" : "Scroll down to explore learning domains"}
+      >
+        <span>{isBn ? "নিচে দেখুন" : "Explore below"}</span>
+        <span className="hero-scroll-cue__arrow" aria-hidden="true">
+          ↓
+        </span>
+      </button>
+
       {/* Subtle right-edge editorial scroll rail */}
       <div className="hero-scroll-rail" aria-hidden="true">
         <span className="hero-scroll-rail__line" />

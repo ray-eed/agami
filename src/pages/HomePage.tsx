@@ -45,10 +45,10 @@ export const HomePage: React.FC = () => {
         to: "/ask?tab=speech",
       },
       {
-        id: "tool-ssc-hsc",
-        label: isBn ? "SSC/HSC পরবর্তী খাত অন্বেষণ" : "SSC/HSC Career Explorer",
+        id: "tool-academic",
+        label: isBn ? "একাডেমিক এক্সপ্লোরার: বিষয় ও পথ অন্বেষণ" : "Academic Explorer: Study & Career Paths",
         meta: "Ask Agami",
-        to: "/ask?tab=ssc-hsc",
+        to: "/ask?tab=academic",
       },
     ];
     return [...lessonItems, ...toolItems, ...domainItems];
@@ -89,7 +89,7 @@ export const HomePage: React.FC = () => {
     ? {
         eyebrow: isBn ? "চলমান পাঠ · Continue" : "Continue · চলমান পাঠ",
         title: isBn && activeResumeLesson.titleBn ? activeResumeLesson.titleBn : activeResumeLesson.title,
-        percent: Math.max(activeResumePct, 12),
+        percent: activeResumePct,
         lessonTo: `/learn/${activeResumeLesson.id}`,
         askTo: `/ask?lesson=${activeResumeLesson.id}`,
       }
@@ -112,7 +112,7 @@ export const HomePage: React.FC = () => {
       />
 
       {/* 2. Six Learning Domains — Asymmetric Surreal-Editorial Bento */}
-      <Section variant="white" ariaLabel={t.domainsTitle}>
+      <Section id="domains-section" variant="white" ariaLabel={t.domainsTitle}>
         <div className="section-head">
           <div className="section-head__lead">
             <p className="eyebrow">
@@ -275,13 +275,13 @@ export const HomePage: React.FC = () => {
               <ArrowRightIcon size={16} />
             </Link>
 
-            <Link to="/ask?tab=ssc-hsc" className="intent-strip__item">
+            <Link to="/ask?tab=academic" className="intent-strip__item">
               <div>
                 <span className="eyebrow" style={{ marginBottom: 2 }}>
                   {isBn ? "শিক্ষা ও ক্যারিয়ার" : "Study & career"}
                 </span>
                 <div style={{ fontWeight: 600 }}>
-                  {isBn ? "SSC/HSC পরবর্তী খাত অন্বেষণ" : "Explore SSC/HSC Pathways"}
+                  {isBn ? "একাডেমিক এক্সপ্লোরার ও শিক্ষার পথ" : "Academic Explorer & Study Paths"}
                 </div>
               </div>
               <ArrowRightIcon size={16} />
@@ -453,8 +453,8 @@ export const HomePage: React.FC = () => {
           </h2>
           <p className="muted" style={{ maxWidth: "56ch", marginInline: "auto" }}>
             {isBn
-              ? "সহজ ব্যাখ্যা, বক্তব্যের কাঠামো অনুশীলন, ক্যারিয়ার ম্যাচিং এবং SSC/HSC খাত অন্বেষণ — প্রতিটি টুল আলাদা শান্ত কর্মক্ষেত্রে খোলে।"
-              : "From plain-language explanations to Speech Coach, Career Matcher, and SSC/HSC exploration — each tool opens in its own quiet prototype workspace."}
+              ? "সহজ ব্যাখ্যা, বক্তব্যের কাঠামো অনুশীলন, ক্যারিয়ার ম্যাচিং এবং একাডেমিক এক্সপ্লোরার — প্রতিটি টুল আলাদা শান্ত কর্মক্ষেত্রে খোলে।"
+              : "From plain-language explanations to Speech Coach, Career Matcher, and Academic Explorer — each tool opens in its own quiet prototype workspace."}
           </p>
 
           <form className="ask-preview-form" onSubmit={handleAskPreviewSubmit}>
@@ -501,10 +501,10 @@ export const HomePage: React.FC = () => {
                 tag: isBn ? "আগ্রহ ও দক্ষতা" : "Skills & direction",
               },
               {
-                tab: "ssc-hsc",
+                tab: "academic",
                 icon: "explore" as const,
-                title: isBn ? "SSC/HSC খাত" : "SSC/HSC Explorer",
-                tag: isBn ? "বাংলাদেশ প্রেক্ষাপট" : "Study pathways",
+                title: isBn ? "একাডেমিক এক্সপ্লোরার" : "Academic Explorer",
+                tag: isBn ? "বিষয় ও শিক্ষার পথ" : "Study pathways",
               },
             ].map((tool) => (
               <Link key={tool.tab} to={`/ask?tab=${tool.tab}`} className="ask-preview-tool">

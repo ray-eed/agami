@@ -2,19 +2,19 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { getLessonById } from "../../data/lessons";
-import { SSC_HSC_SECTORS, SscHscGroup, SscHscStage } from "../../data/sscHscData";
+import { ACADEMIC_SECTORS, AcademicGroup, AcademicStage } from "../../data/sscHscData";
 import { ArrowRightIcon } from "../icons/DomainIcons";
 
-export const SscHscExplorer: React.FC = () => {
+export const AcademicExplorer: React.FC = () => {
   const { state } = useApp();
   const isBn = state.prefs.lang === "bn";
 
-  const [stage, setStage] = useState<SscHscStage>("studying");
-  const [group, setGroup] = useState<SscHscGroup>("science");
+  const [stage, setStage] = useState<AcademicStage>("studying");
+  const [group, setGroup] = useState<AcademicGroup>("science");
   const [creativeInterest, setCreativeInterest] = useState(true);
   const [showAllSectors, setShowAllSectors] = useState(true);
 
-  const visibleSectors = SSC_HSC_SECTORS.filter((sector) => {
+  const visibleSectors = ACADEMIC_SECTORS.filter((sector) => {
     if (showAllSectors) return true;
     if (creativeInterest && sector.creativeLink) return true;
     return sector.overlappingGroups.includes(group);
@@ -24,15 +24,17 @@ export const SscHscExplorer: React.FC = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div className="card" style={{ backgroundColor: "var(--stardust-soft)" }}>
         <span className="badge badge--gold" style={{ marginBottom: 8 }}>
-          {isBn ? "বাংলাদেশ প্রেক্ষাপট · অন্বেষণ সহায়িকা" : "Bangladesh Context · Exploratory Guide"}
+          {isBn ? "একাডেমিক অন্বেষণ · পথ ও বিষয় নির্দেশিকা" : "Academic Explorer · Study & Career Pathways"}
         </span>
         <h2 style={{ marginBottom: 6 }}>
-          {isBn ? "SSC / HSC পরবর্তী খাত ও ক্যারিয়ার অন্বেষণ" : "Explore Fields After SSC / HSC"}
+          {isBn
+            ? "একাডেমিক ক্ষেত্র, বিষয় ও সম্ভাব্য উচ্চশিক্ষা-পরবর্তী পথ"
+            : "Explore Academic Areas, Subjects & Career Connections"}
         </h2>
         <p className="muted" style={{ fontSize: "0.93rem", maxWidth: "74ch", marginBottom: 14 }}>
           {isBn
-            ? "বিজ্ঞান, ব্যবসায় শিক্ষা ও মানবিক হলো প্রাতিষ্ঠানিক বিভাগ; আর সৃজনশীলতা (ডিজাইন, লেখালেখি, মিডিয়া, চলচ্চিত্র) হলো যেকোনো বিভাগের সাথেই যুক্তযোগ্য আগ্রহের ক্ষেত্র।"
-            : "Science, Business Studies/Commerce, and Humanities/Arts are official study groups; Creative interests (design, writing, media, film) are cross-disciplinary pathways open across groups."}
+            ? "বিজ্ঞান, ব্যবসায় শিক্ষা ও মানবিক হলো প্রচলিত একাডেমিক পটভূমি; আর সৃজনশীলতা (ডিজাইন, লেখালেখি, মিডিয়া, চলচ্চিত্র) হলো যেকোনো পটভূমির সাথেই যুক্তযোগ্য আগ্রহের ক্ষেত্র।"
+            : "Explore how academic backgrounds—Science, Business Studies/Commerce, Humanities/Arts, and cross-disciplinary Creative pathways—connect to related subjects, practical skills, and career directions."}
         </p>
 
         <div
@@ -48,7 +50,7 @@ export const SscHscExplorer: React.FC = () => {
           <strong>{isBn ? "গুরুত্বপূর্ণ তথ্য: " : "Accuracy note: "}</strong>
           {isBn
             ? "বিশ্ববিদ্যালয় বা প্রতিষ্ঠানের ভর্তির যোগ্যতা, আসন ও বিষয়ভিত্তিক শর্ত প্রতি বছর পরিবর্তিত হয়। চূড়ান্ত সিদ্ধান্তের আগে সংশ্লিষ্ট প্রতিষ্ঠানের অফিসিয়াল সার্কুলার যাচাই করুন।"
-            : "Admission prerequisites vary by institution, program, and year. This explorer supports broad career discovery — always verify current eligibility rules directly with the relevant university or board."}
+            : "Admission prerequisites vary by institution, program, and year. This explorer supports broad academic and career discovery — always verify current eligibility rules directly with the relevant university or board."}
         </div>
       </div>
 
@@ -57,25 +59,25 @@ export const SscHscExplorer: React.FC = () => {
         <div className="grid-3" style={{ gap: 16 }}>
           <label>
             <span style={{ display: "block", fontSize: "0.86rem", fontWeight: 600, marginBottom: 6 }}>
-              {isBn ? "১. আপনার বর্তমান অবস্থা" : "1. Current SSC/HSC stage"}
+              {isBn ? "১. আপনার বর্তমান একাডেমিক ধাপ" : "1. Current academic stage"}
             </span>
-            <select className="select" value={stage} onChange={(e) => setStage(e.target.value as SscHscStage)}>
-              <option value="choosing">{isBn ? "বিভাগ নির্বাচন করছি" : "Choosing an SSC/HSC group"}</option>
+            <select className="select" value={stage} onChange={(e) => setStage(e.target.value as AcademicStage)}>
+              <option value="exploring">{isBn ? "আগ্রহ ও বিষয় অন্বেষণ করছি" : "Exploring study interests"}</option>
               <option value="studying">{isBn ? "বর্তমানে অধ্যয়নরত" : "Currently studying"}</option>
-              <option value="completed">{isBn ? "SSC/HSC সম্পন্ন করেছি" : "Completed SSC/HSC"}</option>
+              <option value="transitioning">{isBn ? "পরবর্তী ধাপের জন্য প্রস্তুতি নিচ্ছি" : "Preparing for next study or career step"}</option>
             </select>
           </label>
 
           <label>
             <span style={{ display: "block", fontSize: "0.86rem", fontWeight: 600, marginBottom: 6 }}>
-              {isBn ? "২. আপনার বিভাগ / পটভূমি" : "2. Study group / background"}
+              {isBn ? "২. আপনার একাডেমিক পটভূমি / ক্ষেত্র" : "2. Academic background / interest"}
             </span>
-            <select className="select" value={group} onChange={(e) => setGroup(e.target.value as SscHscGroup)}>
+            <select className="select" value={group} onChange={(e) => setGroup(e.target.value as AcademicGroup)}>
               <option value="science">{isBn ? "বিজ্ঞান (Science)" : "Science"}</option>
               <option value="business">{isBn ? "ব্যবসায় শিক্ষা (Business Studies / Commerce)" : "Business Studies / Commerce"}</option>
               <option value="humanities">{isBn ? "মানবিক (Humanities / Arts)" : "Humanities / Arts"}</option>
-              <option value="other">{isBn ? "অন্যান্য / সমমান (কারিগরি / মাদ্রাসা)" : "Other / equivalent qualification"}</option>
-              <option value="unsure">{isBn ? "এখনো নিশ্চিত নই" : "Not sure yet"}</option>
+              <option value="other">{isBn ? "অন্যান্য / সমমান (কারিগরি / মাদ্রাসা)" : "Technical / Vocational / Equivalent"}</option>
+              <option value="unsure">{isBn ? "এখনো নিশ্চিত নই" : "Exploring all options"}</option>
             </select>
           </label>
 
@@ -178,3 +180,5 @@ export const SscHscExplorer: React.FC = () => {
     </div>
   );
 };
+
+export const SscHscExplorer = AcademicExplorer;

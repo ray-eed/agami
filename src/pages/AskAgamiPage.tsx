@@ -9,12 +9,12 @@ import { CornerSculptureHalo, MaterialCornerMotif, MaterialMotifVariant } from "
 import { AskChat } from "../components/ai/AskChat";
 import { SpeechCoach } from "../components/ai/SpeechCoach";
 import { CareerMatcher } from "../components/ai/CareerMatcher";
-import { SscHscExplorer } from "../components/ai/SscHscExplorer";
+import { AcademicExplorer } from "../components/ai/SscHscExplorer";
 import { ArrowLeftIcon, ArrowRightIcon, NavIcon, NavRouteKey, SparkIcon } from "../components/icons/DomainIcons";
 
-type AskTab = "companion" | "speech" | "career" | "ssc-hsc";
+type AskTab = "companion" | "speech" | "career" | "academic";
 
-const VALID_TABS: AskTab[] = ["companion", "speech", "career", "ssc-hsc"];
+const VALID_TABS: AskTab[] = ["companion", "speech", "career", "academic"];
 
 export const AskAgamiPage: React.FC = () => {
   const { state } = useApp();
@@ -24,17 +24,22 @@ export const AskAgamiPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [landingInput, setLandingInput] = useState("");
 
-  const paramTab = searchParams.get("tab") as AskTab | null;
+  const rawTab = searchParams.get("tab");
+  const paramTab: AskTab | null =
+    rawTab === "ssc-hsc"
+      ? "academic"
+      : rawTab && VALID_TABS.includes(rawTab as AskTab)
+      ? (rawTab as AskTab)
+      : null;
   const lessonId = searchParams.get("lesson") || "";
   const queryParam = searchParams.get("q") || "";
   const lesson = lessonId ? getLessonById(lessonId) : undefined;
 
-  const activeTab: AskTab | null =
-    paramTab && VALID_TABS.includes(paramTab)
-      ? paramTab
-      : lessonId || queryParam
-      ? "companion"
-      : null;
+  const activeTab: AskTab | null = paramTab
+    ? paramTab
+    : lessonId || queryParam
+    ? "companion"
+    : null;
 
   const openWorkspace = (tab: AskTab, initialQuestion?: string) => {
     const next = new URLSearchParams();
@@ -89,13 +94,13 @@ export const AskAgamiPage: React.FC = () => {
         : "Explore career areas based on curiosity and confidence, with starter lessons.",
     },
     {
-      id: "ssc-hsc",
+      id: "academic",
       icon: "explore",
       motif: "cream-fold",
-      title: isBn ? "SSC/HSC খাত অন্বেষণ" : "SSC/HSC Explorer",
+      title: isBn ? "একাডেমিক এক্সপ্লোরার" : "Academic Explorer",
       desc: isBn
-        ? "বাংলাদেশের বিজ্ঞান, ব্যবসায়, মানবিক ও সৃজনশীল আগ্রহ অনুযায়ী উচ্চশিক্ষা ও পেশার খাত।"
-        : "Browse Bangladesh study groups and cross-disciplinary career sectors.",
+        ? "বিজ্ঞান, ব্যবসায় শিক্ষা, মানবিক ও সৃজনশীল আগ্রহ অনুযায়ী বিষয়, শিক্ষার পথ ও সম্ভাব্য ক্যারিয়ার সংযোগ।"
+        : "Explore academic areas, related subjects, possible study pathways, and career connections across backgrounds.",
     },
   ];
 
@@ -237,7 +242,7 @@ export const AskAgamiPage: React.FC = () => {
         {activeTab === "companion" && <AskChat lesson={lesson} initialQuery={queryParam} />}
         {activeTab === "speech" && <SpeechCoach />}
         {activeTab === "career" && <CareerMatcher />}
-        {activeTab === "ssc-hsc" && <SscHscExplorer />}
+        {activeTab === "academic" && <AcademicExplorer />}
       </Section>
     </>
   );
